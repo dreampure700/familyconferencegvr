@@ -160,57 +160,6 @@ export default function ClusterMappingSettings({ showToast }) {
         </div>
       </div>
 
-      {/* Add Panchayath / Ward Form */}
-      <form
-        onSubmit={handleAdd}
-        className="mb-5 grid grid-cols-1 gap-2 rounded-xl bg-[#F8F9F5] p-3 sm:grid-cols-4"
-      >
-        <div>
-          <input
-            type="text"
-            list="panchayath-options"
-            value={newPanchayath}
-            onChange={(e) => setNewPanchayath(e.target.value)}
-            placeholder="Select or type Panchayath"
-            className="w-full rounded-lg border border-[#DDE5E2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0F4C4C]"
-          />
-          <datalist id="panchayath-options">
-            {panchayathOptions.map((p) => (
-              <option key={p} value={p} />
-            ))}
-          </datalist>
-        </div>
-
-        <input
-          type="text"
-          value={newWard}
-          onChange={(e) => setNewWard(e.target.value)}
-          placeholder="Ward (e.g. വാർഡ് 8 — സ്ഥലം)"
-          className="rounded-lg border border-[#DDE5E2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0F4C4C]"
-        />
-
-        <select
-          value={newUnit}
-          onChange={(e) => setNewUnit(e.target.value)}
-          className="rounded-lg border border-[#DDE5E2] bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#0F4C4C]"
-        >
-          {UNITS.map((u) => (
-            <option key={u} value={u}>
-              {u}
-            </option>
-          ))}
-        </select>
-
-        <button
-          type="submit"
-          disabled={adding}
-          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0F4C4C] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B] disabled:opacity-60"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Add Mapping
-        </button>
-      </form>
-
       {/* Aligned Mapping Table */}
       {loading ? (
         <p className="py-6 text-center text-xs text-[#526462]">Loading mappings…</p>
