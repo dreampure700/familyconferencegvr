@@ -39,6 +39,7 @@ import {
 import { exportRegistrationsToCsv } from '../utils/exportCsv';
 import RegistrationModal from '../components/RegistrationModal';
 import CampaignContactsView from '../components/CampaignContactsView';
+import OverviewClusterView from '../components/OverviewClusterView';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -286,94 +287,11 @@ export default function AdminDashboardPage() {
           <>
             {/* OVERVIEW TAB */}
             {activeTab === 'overview' && (
-              <div className="space-y-6">
-                {/* Summary Cards */}
-                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-[#526462]">Total Registrations</p>
-                      <Users className="h-4 w-4 text-[#0F4C4C]" />
-                    </div>
-                    <p className="mt-2 font-display text-3xl font-semibold text-[#1B2A29]">
-                      {stats.total}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-[#526462]">Pending Calls</p>
-                      <Clock className="h-4 w-4 text-amber-600" />
-                    </div>
-                    <p className="mt-2 font-display text-3xl font-semibold text-amber-700">
-                      {stats.pending}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-[#526462]">Confirmed</p>
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                    </div>
-                    <p className="mt-2 font-display text-3xl font-semibold text-emerald-700">
-                      {stats.confirmed}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-[#526462]">WhatsApp Sent</p>
-                      <Send className="h-4 w-4 text-sky-600" />
-                    </div>
-                    <p className="mt-2 font-display text-3xl font-semibold text-sky-700">
-                      {stats.whatsappSent}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Zone Breakdown */}
-                <div className="rounded-2xl border border-[#DDE5E2] bg-white p-6">
-                  <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h2 className="font-display text-lg font-semibold text-[#1B2A29]">
-                        Zone-wise breakdown
-                      </h2>
-                      <p className="text-xs text-[#526462]">
-                        Share of total registrations across all zones
-                      </p>
-                    </div>
-                    {!isCampaignOnly && (
-                      <button
-                        type="button"
-                        onClick={() => exportRegistrationsToCsv(registrations, 'all-registrations')}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        Export CSV
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="space-y-4">
-                    {stats.zoneCounts.map((item) => (
-                      <div key={item.zone}>
-                        <div className="mb-1.5 flex items-center justify-between text-sm">
-                          <span className="font-medium text-[#1B2A29]">{item.zone}</span>
-                          <span className="text-xs text-[#526462]">
-                            <strong className="text-[#1B2A29]">{item.total}</strong> total •{' '}
-                            {item.confirmed} confirmed • {item.pending} pending
-                          </span>
-                        </div>
-                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EEF2EF]">
-                          <div
-                            className="h-full rounded-full bg-[#0F4C4C] transition-all duration-500"
-                            style={{ width: `${item.percentage}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              <OverviewClusterView
+                registrations={activeRegistrations}
+                isSuperAdmin={isSuperAdmin}
+                showToast={showToast}
+              />
             )}
 
             {/* ZONE REPORT TAB */}
