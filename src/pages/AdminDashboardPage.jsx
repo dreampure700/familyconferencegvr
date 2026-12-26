@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import {
+  APP_VERSION,
   EVENT_INFO,
   ZONES,
   CALL_STATUSES,
@@ -214,7 +215,7 @@ export default function AdminDashboardPage() {
                 {EVENT_INFO.title}
               </h1>
               <p className="truncate text-xs text-[#526462]">
-                Admin Dashboard • {user?.email}
+                Admin Dashboard • v{APP_VERSION} • {user?.email}
               </p>
             </div>
           </div>

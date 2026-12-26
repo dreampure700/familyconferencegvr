@@ -1,3 +1,5 @@
+export const APP_VERSION = '2.5';
+
 export const EVENT_INFO = {
   organization: 'WISDOM ISLAMIC ORGANIZATION',
   organizers: 'വിസ്‌ഡം ഇസ്‌ലാമിക് ഓർഗനൈസേഷൻ, ഗുരുവായൂർ സോൺ',
