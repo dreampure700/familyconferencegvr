@@ -9,20 +9,35 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker
       .register('/sw.js', { updateViaCache: 'none' })
       .then((reg) => {
+        const notifyUpdate = (worker) => {
+          window.dispatchEvent(
+            new CustomEvent('gzfc-sw-update', { detail: { worker } })
+          );
+        };
+
+        if (reg.waiting) {
+          notifyUpdate(reg.waiting);
+        }
+
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener('statechange', () => {
+            if (
+              newWorker.state === 'installed' &&
+              navigator.serviceWorker.controller
+            ) {
+              notifyUpdate(newWorker);
+            }
+          });
+        });
+
         // Check for updates every 5 minutes
         setInterval(() => reg.update(), 5 * 60 * 1000);
       })
       .catch(() => {
         // ignore service worker registration errors
       });
-
-    // Auto-reload once when a new service worker takes control
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
-      refreshing = true;
-      window.location.reload();
-    });
   });
 }
 

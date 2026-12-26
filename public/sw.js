@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gzfc-pwa-v2';
+const CACHE_NAME = 'gzfc-pwa-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -8,6 +8,12 @@ const STATIC_ASSETS = [
   '/icon-512.png',
   '/poster.jpg',
 ];
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
