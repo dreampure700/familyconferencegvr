@@ -5,17 +5,16 @@ import {
   Calendar,
   Clock,
   MapPin,
-  Users,
-  HeartHandshake,
-  UtensilsCrossed,
   CheckCircle2,
   AlertCircle,
-  ArrowDown,
   ShieldCheck,
   Loader2,
   Copy,
   Check,
   Download,
+  Globe,
+  X,
+  UserPlus,
 } from 'lucide-react';
 import {
   EVENT_INFO,
@@ -26,43 +25,110 @@ import {
 } from '../constants/eventConfig';
 import { createRegistration } from '../lib/registrations';
 
-const HERO_CONTAINER = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.08 },
+const EVENT_TARGET_MS = new Date('2027-01-03T18:45:00+05:30').getTime();
+
+const COPY = {
+  ml: {
+    org: 'വിസ്‌ഡം ഇസ്‌ലാമിക് ഓർഗനൈസേഷൻ • ഗുരുവായൂർ സോൺ',
+    tagline: 'ഇസ്‌ലാം വഴി കാണിക്കുന്നു',
+    title: 'ദി സൊല്യൂഷൻ — ഫാമിലി കോൺഫറൻസ്',
+    date: '2027 ജനുവരി 3',
+    time: 'വൈകിട്ട് 6.45 PM',
+    venue: 'വടക്കേക്കാട്, നാലാം കല്ല്',
+    speakersLabel: 'പങ്കെടുക്കുന്നവർ',
+    speakers: ['ടി.കെ. അശ്റഫ്', 'ശിഹാബ് എടക്കര', 'ജാഫർ സലഫി'],
+    registerBtn: 'ഇപ്പോൾ രജിസ്റ്റർ ചെയ്യുക',
+    days: 'ദിവസം',
+    hours: 'മണിക്കൂർ',
+    minutes: 'മിനിറ്റ്',
+    seconds: 'സെക്കൻഡ്',
+    eventStarted: 'പരിപാടി ആരംഭിച്ചു — ഏവർക്കും സ്വാഗതം!',
+    modalTitle: 'സീറ്റ് ഉറപ്പാക്കൂ',
+    modalSubtitle: 'ഒരു മിനിറ്റിനുള്ളിൽ രജിസ്റ്റർ ചെയ്യാം',
+    fullName: 'പൂർണ്ണമായ പേര്',
+    fullNamePh: 'ഉദാ: മുഹമ്മദ് റഷീദ്',
+    sex: 'ലിംഗം (Sex)',
+    phone: 'മൊബൈൽ നമ്പർ',
+    phonePh: '10 അക്ക നമ്പർ',
+    sameWa: 'ഇത് തന്നെയാണ് വാട്സ്ആപ്പ് നമ്പർ',
+    waNumber: 'വാട്സ്ആപ്പ് നമ്പർ',
+    waPh: '10 അക്ക വാട്സ്ആപ്പ് നമ്പർ',
+    designation: 'വിഭാഗം / Designation',
+    panchayath: 'പഞ്ചായത്ത് / മുൻസിപ്പാലിറ്റി',
+    ward: 'വാർഡ് & സ്ഥലം',
+    place: 'സ്ഥലം / ലാൻഡ്‌മാർക്ക്',
+    optional: '(നിർബന്ധമില്ല)',
+    placePh: 'ഉദാ: നാലാം കല്ല്, ജുമാ മസ്ജിദ് റോഡ്',
+    notes: 'കുറിപ്പുകൾ',
+    notesPh: 'കൂടെ വരുന്ന കുട്ടികളുടെ എണ്ണം അല്ലെങ്കിൽ മറ്റു നിർദ്ദേശങ്ങൾ',
+    submit: 'രജിസ്ട്രേഷൻ പൂർത്തിയാക്കുക',
+    submitting: 'രജിസ്റ്റർ ചെയ്യുന്നു…',
+    errName: 'പൂർണ്ണമായ പേര് നൽകുക.',
+    errPhone: '10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.',
+    errWa: '10 അക്ക വാട്സ്ആപ്പ് നമ്പർ നൽകുക.',
+    errZone: 'പഞ്ചായത്ത് തിരഞ്ഞെടുക്കുക.',
+    errUnit: 'വാർഡ് തിരഞ്ഞെടുക്കുക.',
+    confirmed: 'രജിസ്ട്രേഷൻ പൂർത്തിയായി',
+    thankYou: (name) => `നന്ദി, ${name}. പരിപാടിയിലേക്ക് താങ്കളെ സ്വാഗതം ചെയ്യുന്നു.`,
+    regIdLabel: 'രജിസ്ട്രേഷൻ ഐഡി',
+    copyId: 'പകർത്തുക',
+    copied: 'പകർത്തി',
+    saveTip: 'ഈ കാർഡിന്റെ സ്ക്രീൻഷോട്ട് സൂക്ഷിക്കുക. ഞങ്ങളുടെ വളണ്ടിയർമാർ ഉടൻ ബന്ധപ്പെടും.',
+    registerAnother: 'മറ്റൊരാളെ രജിസ്റ്റർ ചെയ്യുക',
+    closeBtn: 'അടയ്ക്കുക',
+    langToggleTitle: 'Switch to English',
+  },
+  en: {
+    org: 'WISDOM ISLAMIC ORGANIZATION • GURUVAYOOR ZONE',
+    tagline: 'Islam shows the way',
+    title: 'The Solution — Family Conference',
+    date: '3 January 2027',
+    time: '6:45 PM',
+    venue: 'Vadakkekkad, Nalam Kallu',
+    speakersLabel: 'Speakers',
+    speakers: ['T.K. Ashraf', 'Shihab Edakkara', 'Jafar Salafi'],
+    registerBtn: 'Register now',
+    days: 'Days',
+    hours: 'Hours',
+    minutes: 'Mins',
+    seconds: 'Secs',
+    eventStarted: 'The conference has begun — Welcome!',
+    modalTitle: 'Reserve your seat',
+    modalSubtitle: 'Register in less than a minute',
+    fullName: 'Full name',
+    fullNamePh: 'e.g. Muhammad Rashid',
+    sex: 'Sex',
+    phone: 'Mobile number',
+    phonePh: '10-digit number',
+    sameWa: 'Same as WhatsApp number',
+    waNumber: 'WhatsApp number',
+    waPh: '10-digit WhatsApp number',
+    designation: 'Designation',
+    panchayath: 'Panchayath / Municipality',
+    ward: 'Ward & Place',
+    place: 'Place / Landmark',
+    optional: '(optional)',
+    placePh: 'e.g. Nalam Kallu, Masjid Road',
+    notes: 'Notes',
+    notesPh: 'Number of children attending or any notes',
+    submit: 'Complete registration',
+    submitting: 'Submitting…',
+    errName: 'Enter your full name.',
+    errPhone: 'Enter a valid 10-digit mobile number.',
+    errWa: 'Enter a valid 10-digit WhatsApp number.',
+    errZone: 'Select your panchayath.',
+    errUnit: 'Select your ward.',
+    confirmed: 'Registration confirmed',
+    thankYou: (name) => `Thank you, ${name}. We look forward to welcoming you.`,
+    regIdLabel: 'Registration ID',
+    copyId: 'Copy',
+    copied: 'Copied',
+    saveTip: 'Save a screenshot of this card. Our volunteer team will confirm shortly.',
+    registerAnother: 'Register another person',
+    closeBtn: 'Close',
+    langToggleTitle: 'മലയാളത്തിലേക്ക് മാറ്റുക',
   },
 };
-
-const HERO_ITEM = {
-  hidden: { opacity: 0, y: 18 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
-  },
-};
-
-const HIGHLIGHTS = [
-  {
-    icon: Users,
-    title: 'എല്ലാ തലമുറകൾക്കും അനുയോജ്യം',
-    description:
-      'മാതാപിതാക്കൾക്കും യുവാക്കൾക്കും മുതിർന്നവർക്കും ഒരുമിച്ച് പങ്കെടുക്കാവുന്ന പ്രഭാഷണങ്ങളും ചർച്ചകളും.',
-  },
-  {
-    icon: HeartHandshake,
-    title: 'കുടുംബ സംഗമം',
-    description:
-      'ഗുരുവായൂർ സോണിലെ എല്ലാ യൂണിറ്റുകളിൽ നിന്നുമുള്ള കുടുംബങ്ങളെ പരിചയപ്പെടാനും ഒരുമിച്ചുകൂടാനുമുള്ള അവസരം.',
-  },
-  {
-    icon: UtensilsCrossed,
-    title: 'സൗജന്യ ഭക്ഷണവും സൗകര്യങ്ങളും',
-    description:
-      'രജിസ്റ്റർ ചെയ്ത എല്ലാ അതിഥികൾക്കും ലഘുഭക്ഷണവും മികച്ച ഇരിപ്പിട സൗകര്യങ്ങളും ഒരുക്കിയിട്ടുണ്ട്.',
-  },
-];
 
 const INITIAL_FORM = {
   fullName: '',
@@ -77,7 +143,27 @@ const INITIAL_FORM = {
   notes: '',
 };
 
+function getTimeLeft() {
+  const diff = EVENT_TARGET_MS - Date.now();
+  if (diff <= 0) {
+    return { done: true, days: 0, hours: 0, minutes: 0, seconds: 0 };
+  }
+  return {
+    done: false,
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((diff / (1000 * 60)) % 60),
+    seconds: Math.floor((diff / 1000) % 60),
+  };
+}
+
 export default function PublicRegistrationPage() {
+  const [lang, setLang] = useState('ml');
+  const t = COPY[lang];
+
+  const [isModalOpen, setIsModalOpen] = useState(true);
+  const [timeLeft, setTimeLeft] = useState(getTimeLeft);
+
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -85,6 +171,11 @@ export default function PublicRegistrationPage() {
   const [confirmation, setConfirmation] = useState(null);
   const [copiedId, setCopiedId] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => setTimeLeft(getTimeLeft()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const handler = (e) => {
@@ -136,19 +227,19 @@ export default function PublicRegistrationPage() {
   const validate = () => {
     const next = {};
     if (!form.fullName.trim() || form.fullName.trim().length < 2) {
-      next.fullName = 'പൂർണ്ണമായ പേര് നൽകുക.';
+      next.fullName = t.errName;
     }
     if (!/^[0-9]{10}$/.test(form.phone)) {
-      next.phone = '10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.';
+      next.phone = t.errPhone;
     }
     if (!form.sameAsWhatsapp && !/^[0-9]{10}$/.test(form.whatsapp)) {
-      next.whatsapp = '10 അക്ക വാട്സ്ആപ്പ് നമ്പർ നൽകുക.';
+      next.whatsapp = t.errWa;
     }
     if (!form.zone) {
-      next.zone = 'പഞ്ചായത്ത് തിരഞ്ഞെടുക്കുക.';
+      next.zone = t.errZone;
     }
     if (!form.unit) {
-      next.unit = 'വാർഡ് തിരഞ്ഞെടുക്കുക.';
+      next.unit = t.errUnit;
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -174,11 +265,6 @@ export default function PublicRegistrationPage() {
     }
   };
 
-  const scrollToForm = () => {
-    const el = document.getElementById('register');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const copyRegistrationId = async () => {
     if (!confirmation?.registrationId) return;
     try {
@@ -186,569 +272,523 @@ export default function PublicRegistrationPage() {
       setCopiedId(true);
       setTimeout(() => setCopiedId(false), 2000);
     } catch {
-      // ignore clipboard errors on unsupported contexts
+      // ignore clipboard errors
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F9F5] text-[#1B2A29]">
-      {/* Hero Section */}
-      <header className="relative overflow-hidden bg-[#0F4C4C] text-white">
-        {/* Subtle floating atmospheric accents */}
-        <div
-          aria-hidden="true"
-          className="animate-float-slow pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#C6922E]/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="animate-float-slower pointer-events-none absolute bottom-0 -left-20 h-72 w-72 rounded-full bg-[#176B6B]/60 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.06),transparent_45%)]"
-        />
+    <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#0F4C4C] text-white">
+      {/* Subtle floating atmospheric accents */}
+      <div
+        aria-hidden="true"
+        className="animate-float-slow pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#C6922E]/22 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="animate-float-slower pointer-events-none absolute -bottom-16 -left-20 h-64 w-64 rounded-full bg-[#176B6B]/70 blur-3xl"
+      />
 
-        {/* Minimal Top Nav */}
-        <nav className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 items-center rounded-xl bg-white px-2.5 py-1 shadow-sm">
-              <img
-                src="/wisdom-logo.png"
-                alt="Wisdom Islamic Organization"
-                className="h-7 w-auto object-contain"
-              />
-            </div>
-            <span className="hidden text-xs font-medium tracking-wide text-white/90 sm:inline">
-              ഗുരുവായൂർ സോൺ
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            {installPrompt && (
-              <button
-                type="button"
-                onClick={handleInstallApp}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#C6922E] px-3 py-1.5 text-xs font-semibold text-[#1B2A29] transition hover:bg-[#D5A23E]"
-              >
-                <Download className="h-3.5 w-3.5" />
-                ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക
-              </button>
-            )}
-            <Link
-              to="/admin"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90 backdrop-blur-sm transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6922E]"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              അഡ്മിൻ
-            </Link>
-          </div>
-        </nav>
+      {/* Minimal Icon-Only Top Bar */}
+      <nav className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3.5 sm:px-8">
+        <div className="flex h-9 items-center rounded-xl bg-white px-2.5 py-1 shadow-sm">
+          <img
+            src="/wisdom-logo.png"
+            alt="Wisdom Islamic Organization"
+            className="h-6 w-auto object-contain"
+          />
+        </div>
 
-        {/* Hero Copy */}
-        <motion.div
-          variants={HERO_CONTAINER}
-          initial="hidden"
-          animate="visible"
-          className="relative z-10 mx-auto max-w-6xl px-5 pt-8 pb-20 sm:px-8 sm:pt-14 sm:pb-28"
-        >
-          <motion.div variants={HERO_ITEM} className="mb-5">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#C6922E]/40 bg-[#C6922E]/15 px-3.5 py-1 text-xs font-medium text-[#F6ECD6]">
-              വിസ്ഡം ഇസ്‌ലാമിക് ഓർഗനൈസേഷൻ • {EVENT_INFO.year}
-            </span>
-          </motion.div>
-
-          <motion.h1
-            variants={HERO_ITEM}
-            className="font-display max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl"
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLang((prev) => (prev === 'ml' ? 'en' : 'ml'))}
+            aria-label={t.langToggleTitle}
+            title={t.langToggleTitle}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20"
           >
-            {EVENT_INFO.title}
-          </motion.h1>
+            <Globe className="h-4 w-4" />
+          </button>
 
-          <motion.p
-            variants={HERO_ITEM}
-            className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg"
-          >
-            {EVENT_INFO.tagline}
-          </motion.p>
-
-          {/* Event Details Strip */}
-          <motion.div
-            variants={HERO_ITEM}
-            className="mt-9 grid max-w-3xl grid-cols-1 gap-4 border-t border-white/15 pt-7 sm:grid-cols-3"
-          >
-            <div className="flex items-start gap-3">
-              <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-[#E5B85B]" />
-              <div>
-                <p className="text-xs text-white/65">തീയതി</p>
-                <p className="text-sm font-medium text-white">{EVENT_INFO.dateLabel}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#E5B85B]" />
-              <div>
-                <p className="text-xs text-white/65">സമയം</p>
-                <p className="text-sm font-medium text-white">{EVENT_INFO.timeLabel}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#E5B85B]" />
-              <div>
-                <p className="text-xs text-white/65">സ്ഥലം</p>
-                <p className="text-sm font-medium text-white">{EVENT_INFO.venueName}</p>
-              </div>
-            </div>
-          </motion.div>
-
-          <motion.div variants={HERO_ITEM} className="mt-10 flex flex-wrap items-center gap-4">
+          {installPrompt && (
             <button
               type="button"
-              onClick={scrollToForm}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#C6922E] px-6 py-3.5 text-sm font-semibold text-[#1B2A29] shadow-lg shadow-black/20 transition hover:bg-[#D5A23E] focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F4C4C]"
+              onClick={handleInstallApp}
+              aria-label="Install app"
+              title="Install app"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#C6922E] text-[#1B2A29] transition hover:bg-[#D5A23E]"
             >
-              ഇപ്പോൾ രജിസ്റ്റർ ചെയ്യുക
-              <ArrowDown className="h-4 w-4" />
+              <Download className="h-4 w-4" />
             </button>
-            <p className="text-xs text-white/75">
-              പങ്കെടുക്കുന്നവർ: {EVENT_INFO.speakers.join(' • ')}
-            </p>
-          </motion.div>
-        </motion.div>
-      </header>
+          )}
 
-      {/* Highlights Section */}
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-        <div className="max-w-xl">
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-[#1B2A29] sm:text-3xl">
-            പ്രധാന ആകർഷണങ്ങൾ
-          </h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#526462] sm:text-base">
-            ഗുരുവായൂർ സോണിലെ എല്ലാ കുടുംബങ്ങൾക്കും ഏവർക്കും സ്വാഗതം.
-          </p>
+          <Link
+            to="/admin"
+            aria-label="Admin panel"
+            title="Admin panel"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20"
+          >
+            <ShieldCheck className="h-4 w-4" />
+          </Link>
         </div>
+      </nav>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {HIGHLIGHTS.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.45, delay: idx * 0.08 }}
-                className="rounded-2xl border border-[#DDE5E2] bg-white p-6"
-              >
-                <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F4C4C]/8 text-[#0F4C4C]">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="font-display text-lg font-semibold text-[#1B2A29]">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#526462]">
-                  {item.description}
-                </p>
-              </motion.div>
-            );
-          })}
-        </div>
-      </section>
+      {/* Single-Screen Program & Countdown View */}
+      <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 pb-6 text-center sm:px-8">
+        <span className="inline-flex items-center rounded-full border border-[#C6922E]/40 bg-[#C6922E]/15 px-3.5 py-1 text-[11px] font-medium text-[#F6ECD6] sm:text-xs">
+          {t.tagline}
+        </span>
 
-      {/* Registration Form Section */}
-      <section id="register" className="border-t border-[#DDE5E2] bg-white/60 py-16 sm:py-24">
-        <div className="mx-auto max-w-2xl px-5 sm:px-8">
-          <div className="mb-8 text-center">
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-[#1B2A29] sm:text-4xl">
-              സീറ്റ് ഉറപ്പാക്കൂ
-            </h2>
-            <p className="mt-2.5 text-sm text-[#526462] sm:text-base">
-              ഒരു മിനിറ്റിനുള്ളിൽ രജിസ്റ്റർ ചെയ്യാം. ഉടൻ തന്നെ രജിസ്ട്രേഷൻ ഐഡി ലഭിക്കും.
+        <h1 className="font-display mt-3 text-3xl leading-[1.15] font-bold tracking-tight text-white sm:text-5xl">
+          {t.title}
+        </h1>
+
+        <p className="mt-2 text-xs text-white/75 sm:text-sm">{t.org}</p>
+
+        {/* Live Countdown Timer */}
+        <div className="mt-5 w-full max-w-md sm:mt-7">
+          {timeLeft.done ? (
+            <p className="rounded-2xl border border-[#C6922E]/40 bg-[#C6922E]/15 px-4 py-3 text-sm font-semibold text-[#F6ECD6]">
+              {t.eventStarted}
             </p>
-          </div>
-
-          <AnimatePresence mode="wait">
-            {confirmation ? (
-              <motion.div
-                key="confirmation"
-                initial={{ opacity: 0, scale: 0.96, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                className="overflow-hidden rounded-3xl border border-[#0F4C4C]/20 bg-white shadow-xl shadow-[#0F4C4C]/8"
-              >
-                <div className="bg-[#0F4C4C] px-6 py-7 text-center text-white sm:px-8">
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#C6922E]/25 text-[#F6ECD6]">
-                    <CheckCircle2 className="h-7 w-7" />
-                  </div>
-                  <h3 className="font-display text-2xl font-semibold">
-                    രജിസ്ട്രേഷൻ പൂർത്തിയായി
-                  </h3>
-                  <p className="mt-1.5 text-sm text-white/80">
-                    നന്ദി, {confirmation.fullName}. പരിപാടിയിലേക്ക് താങ്കളെ സ്വാഗതം ചെയ്യുന്നു.
+          ) : (
+            <div className="grid grid-cols-4 gap-2 sm:gap-3">
+              {[
+                { label: t.days, value: timeLeft.days },
+                { label: t.hours, value: timeLeft.hours },
+                { label: t.minutes, value: timeLeft.minutes },
+                { label: t.seconds, value: timeLeft.seconds },
+              ].map((unit) => (
+                <div
+                  key={unit.label}
+                  className="rounded-2xl border border-white/15 bg-white/10 px-2 py-2.5 backdrop-blur-sm sm:py-3.5"
+                >
+                  <p className="font-display text-2xl font-bold tabular-nums text-[#F6ECD6] sm:text-3xl">
+                    {String(unit.value).padStart(2, '0')}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-medium text-white/75 sm:text-xs">
+                    {unit.label}
                   </p>
                 </div>
+              ))}
+            </div>
+          )}
+        </div>
 
-                <div className="p-6 sm:p-8">
-                  <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-dashed border-[#C6922E]/60 bg-[#F6ECD6]/45 p-5 sm:flex-row">
-                    <div className="text-center sm:text-left">
-                      <p className="text-xs font-medium text-[#526462]">രജിസ്ട്രേഷൻ ഐഡി</p>
-                      <p className="mt-0.5 text-2xl font-bold tracking-wider text-[#0F4C4C]">
-                        {confirmation.registrationId}
+        {/* Event Meta */}
+        <div className="mt-5 grid w-full max-w-lg grid-cols-3 gap-2 rounded-2xl border border-white/15 bg-black/15 px-3 py-3 text-center backdrop-blur-sm sm:mt-6 sm:px-5 sm:py-4">
+          <div className="flex flex-col items-center gap-1">
+            <Calendar className="h-4 w-4 text-[#E5B85B]" />
+            <p className="text-[11px] font-medium text-white sm:text-xs">{t.date}</p>
+          </div>
+          <div className="flex flex-col items-center gap-1 border-x border-white/15 px-1">
+            <Clock className="h-4 w-4 text-[#E5B85B]" />
+            <p className="text-[11px] font-medium text-white sm:text-xs">{t.time}</p>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <MapPin className="h-4 w-4 text-[#E5B85B]" />
+            <p className="text-[11px] font-medium text-white sm:text-xs">{t.venue}</p>
+          </div>
+        </div>
+
+        {/* Speakers */}
+        <p className="mt-4 text-xs text-white/80 sm:text-sm">
+          <span className="text-[#F6ECD6]">{t.speakersLabel}:</span>{' '}
+          {t.speakers.join(' • ')}
+        </p>
+
+        {/* Primary CTA to reopen Registration Popup */}
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(true)}
+          className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#C6922E] px-7 py-3.5 text-sm font-bold text-[#1B2A29] shadow-lg shadow-black/25 transition hover:bg-[#D5A23E] active:scale-[0.98]"
+        >
+          <UserPlus className="h-4 w-4" />
+          {t.registerBtn}
+        </button>
+
+        <p className="mt-4 text-[11px] text-white/60">{EVENT_INFO.welcome}</p>
+      </main>
+
+      {/* POPUP REGISTRATION MODAL */}
+      <AnimatePresence>
+        {isModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsModalOpen(false)}
+              className="absolute inset-0 bg-[#0A2626]/70 backdrop-blur-xs"
+            />
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 12 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-white text-[#1B2A29] shadow-2xl"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-[#DDE5E2] bg-[#0F4C4C] px-5 py-3.5 text-white">
+                <div>
+                  <h2 className="font-display text-lg font-semibold leading-tight">
+                    {confirmation ? t.confirmed : t.modalTitle}
+                  </h2>
+                  <p className="text-[11px] text-white/75">
+                    {confirmation ? t.regIdLabel : t.modalSubtitle}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setLang((prev) => (prev === 'ml' ? 'en' : 'ml'))}
+                    aria-label={t.langToggleTitle}
+                    title={t.langToggleTitle}
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+                  >
+                    <Globe className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    aria-label={t.closeBtn}
+                    title={t.closeBtn}
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Modal Body */}
+              <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+                {confirmation ? (
+                  <div className="space-y-4">
+                    <div className="flex flex-col items-center text-center">
+                      <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                        <CheckCircle2 className="h-7 w-7" />
+                      </div>
+                      <p className="text-sm text-[#526462]">
+                        {t.thankYou(confirmation.fullName)}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={copyRegistrationId}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#0F4C4C]/20 bg-white px-4 py-2 text-xs font-semibold text-[#0F4C4C] transition hover:bg-[#F8F9F5]"
-                    >
-                      {copiedId ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
-                          പകർത്തി
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          ഐഡി പകർത്തുക
-                        </>
-                      )}
-                    </button>
+
+                    <div className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-[#C6922E]/70 bg-[#F6ECD6]/45 p-4">
+                      <div>
+                        <p className="text-[11px] font-medium text-[#526462]">
+                          {t.regIdLabel}
+                        </p>
+                        <p className="text-xl font-bold tracking-wider text-[#0F4C4C]">
+                          {confirmation.registrationId}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={copyRegistrationId}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#0F4C4C]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#0F4C4C] hover:bg-[#F8F9F5]"
+                      >
+                        {copiedId ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                            {t.copied}
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            {t.copyId}
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <dl className="grid grid-cols-2 gap-2.5 text-xs">
+                      <div className="rounded-xl bg-[#F8F9F5] p-3">
+                        <dt className="text-[#526462]">{t.phone}</dt>
+                        <dd className="mt-0.5 font-semibold">+91 {confirmation.phone}</dd>
+                      </div>
+                      <div className="rounded-xl bg-[#F8F9F5] p-3">
+                        <dt className="text-[#526462]">{t.designation}</dt>
+                        <dd className="mt-0.5 font-semibold">{confirmation.category}</dd>
+                      </div>
+                      <div className="rounded-xl bg-[#F8F9F5] p-3">
+                        <dt className="text-[#526462]">{t.panchayath}</dt>
+                        <dd className="mt-0.5 font-semibold">{confirmation.zone}</dd>
+                      </div>
+                      <div className="rounded-xl bg-[#F8F9F5] p-3">
+                        <dt className="text-[#526462]">{t.ward}</dt>
+                        <dd className="mt-0.5 font-semibold">{confirmation.unit}</dd>
+                      </div>
+                    </dl>
+
+                    <p className="text-center text-xs text-[#526462]">{t.saveTip}</p>
+
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmation(null)}
+                        className="flex-1 cursor-pointer rounded-xl border border-[#DDE5E2] bg-white px-4 py-2.5 text-xs font-semibold text-[#1B2A29] hover:bg-[#F8F9F5]"
+                      >
+                        {t.registerAnother}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsModalOpen(false)}
+                        className="flex-1 cursor-pointer rounded-xl bg-[#0F4C4C] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#176B6B]"
+                      >
+                        {t.closeBtn}
+                      </button>
+                    </div>
                   </div>
-
-                  <dl className="mt-6 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-                    <div className="rounded-xl bg-[#F8F9F5] p-3.5">
-                      <dt className="text-xs text-[#526462]">മൊബൈൽ / വാട്സ്ആപ്പ്</dt>
-                      <dd className="mt-0.5 font-medium text-[#1B2A29]">+91 {confirmation.phone}</dd>
-                    </div>
-                    <div className="rounded-xl bg-[#F8F9F5] p-3.5">
-                      <dt className="text-xs text-[#526462]">വിഭാഗം</dt>
-                      <dd className="mt-0.5 font-medium text-[#1B2A29]">{confirmation.category}</dd>
-                    </div>
-                    <div className="rounded-xl bg-[#F8F9F5] p-3.5">
-                      <dt className="text-xs text-[#526462]">സോൺ</dt>
-                      <dd className="mt-0.5 font-medium text-[#1B2A29]">{confirmation.zone}</dd>
-                    </div>
-                    <div className="rounded-xl bg-[#F8F9F5] p-3.5">
-                      <dt className="text-xs text-[#526462]">യൂണിറ്റ് / സ്ഥലം</dt>
-                      <dd className="mt-0.5 font-medium text-[#1B2A29]">{confirmation.unit}</dd>
-                    </div>
-                  </dl>
-
-                  <p className="mt-5 text-center text-xs text-[#526462]">
-                    ഈ കാർഡിന്റെ സ്ക്രീൻഷോട്ട് സൂക്ഷിക്കുക. ഞങ്ങളുടെ വളണ്ടിയർമാർ ഉടൻ തന്നെ വിളിച്ചോ വാട്സ്ആപ്പിലൂടെയോ ഉറപ്പുവരുത്തും.
-                  </p>
-
-                  <div className="mt-6 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => setConfirmation(null)}
-                      className="cursor-pointer rounded-full border border-[#DDE5E2] bg-white px-5 py-2.5 text-sm font-medium text-[#1B2A29] transition hover:border-[#0F4C4C]/40 hover:text-[#0F4C4C]"
-                    >
-                      മറ്റൊരാളെ രജിസ്റ്റർ ചെയ്യുക
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.form
-                key="form"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.3 }}
-                onSubmit={handleSubmit}
-                noValidate
-                className="rounded-3xl border border-[#DDE5E2] bg-white p-6 shadow-sm sm:p-9"
-              >
-                {submitError && (
-                  <div
-                    role="alert"
-                    className="mb-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
-                  >
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{submitError}</span>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  {/* Full Name */}
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="fullName"
-                      className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
-                    >
-                      പൂർണ്ണമായ പേര് <span className="text-rose-600">*</span>
-                    </label>
-                    <input
-                      id="fullName"
-                      name="fullName"
-                      type="text"
-                      value={form.fullName}
-                      onChange={handleChange}
-                      placeholder="ഉദാ: മുഹമ്മദ് റഷീദ്"
-                      autoComplete="name"
-                      className={`w-full rounded-xl border bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition placeholder:text-[#8A9B96] focus:bg-white focus:ring-2 ${
-                        errors.fullName
-                          ? 'border-rose-400 focus:ring-rose-200'
-                          : 'border-[#DDE5E2] focus:border-[#0F4C4C] focus:ring-[#0F4C4C]/15'
-                      }`}
-                    />
-                    {errors.fullName && (
-                      <p className="mt-1.5 text-xs text-rose-600">{errors.fullName}</p>
+                ) : (
+                  <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+                    {submitError && (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"
+                      >
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{submitError}</span>
+                      </div>
                     )}
-                  </div>
 
-                  {/* Sex: Male / Female */}
-                  <div className="sm:col-span-2">
-                    <span className="mb-1.5 block text-sm font-medium text-[#1B2A29]">
-                      ലിംഗം (Sex) <span className="text-rose-600">*</span>
-                    </span>
-                    <div className="grid grid-cols-2 gap-3">
-                      {SEX_OPTIONS.map((option) => (
-                        <label
-                          key={option}
-                          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition ${
-                            form.sex === option
-                              ? 'border-[#0F4C4C] bg-[#0F4C4C]/8 text-[#0F4C4C]'
-                              : 'border-[#DDE5E2] bg-[#F8F9F5]/60 text-[#526462] hover:border-[#0F4C4C]/40'
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            name="sex"
-                            value={option}
-                            checked={form.sex === option}
-                            onChange={handleChange}
-                            className="accent-[#0F4C4C]"
-                          />
-                          {option}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Mobile Number */}
-                  <div>
-                    <label
-                      htmlFor="phone"
-                      className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
-                    >
-                      മൊബൈൽ നമ്പർ <span className="text-rose-600">*</span>
-                    </label>
-                    <div className="flex">
-                      <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#DDE5E2] bg-[#F1F4F0] px-3 text-sm font-medium text-[#526462]">
-                        +91
-                      </span>
+                    {/* Full Name */}
+                    <div>
+                      <label htmlFor="fullName" className="mb-1 block text-xs font-semibold">
+                        {t.fullName} <span className="text-rose-600">*</span>
+                      </label>
                       <input
-                        id="phone"
-                        name="phone"
-                        type="tel"
-                        inputMode="numeric"
-                        value={form.phone}
+                        id="fullName"
+                        name="fullName"
+                        type="text"
+                        value={form.fullName}
                         onChange={handleChange}
-                        placeholder="10 അക്ക നമ്പർ"
-                        autoComplete="tel-national"
-                        className={`w-full rounded-r-xl border bg-[#F8F9F5]/60 px-3.5 py-3 text-sm text-[#1B2A29] outline-none transition placeholder:text-[#8A9B96] focus:bg-white focus:ring-2 ${
-                          errors.phone
+                        placeholder={t.fullNamePh}
+                        className={`w-full rounded-xl border bg-[#F8F9F5]/60 px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 ${
+                          errors.fullName
                             ? 'border-rose-400 focus:ring-rose-200'
                             : 'border-[#DDE5E2] focus:border-[#0F4C4C] focus:ring-[#0F4C4C]/15'
                         }`}
                       />
+                      {errors.fullName && (
+                        <p className="mt-1 text-[11px] text-rose-600">{errors.fullName}</p>
+                      )}
                     </div>
-                    {errors.phone && (
-                      <p className="mt-1.5 text-xs text-rose-600">{errors.phone}</p>
-                    )}
 
-                    <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-xs text-[#526462]">
+                    {/* Sex */}
+                    <div>
+                      <span className="mb-1 block text-xs font-semibold">
+                        {t.sex} <span className="text-rose-600">*</span>
+                      </span>
+                      <div className="grid grid-cols-2 gap-2">
+                        {SEX_OPTIONS.map((option) => (
+                          <label
+                            key={option}
+                            className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition ${
+                              form.sex === option
+                                ? 'border-[#0F4C4C] bg-[#0F4C4C]/8 text-[#0F4C4C]'
+                                : 'border-[#DDE5E2] bg-[#F8F9F5]/60 text-[#526462]'
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="sex"
+                              value={option}
+                              checked={form.sex === option}
+                              onChange={handleChange}
+                              className="accent-[#0F4C4C]"
+                            />
+                            {option}
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Mobile & Designation */}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="phone" className="mb-1 block text-xs font-semibold">
+                          {t.phone} <span className="text-rose-600">*</span>
+                        </label>
+                        <div className="flex">
+                          <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#DDE5E2] bg-[#F1F4F0] px-2.5 text-xs font-semibold text-[#526462]">
+                            +91
+                          </span>
+                          <input
+                            id="phone"
+                            name="phone"
+                            type="tel"
+                            inputMode="numeric"
+                            value={form.phone}
+                            onChange={handleChange}
+                            placeholder={t.phonePh}
+                            className={`w-full rounded-r-xl border bg-[#F8F9F5]/60 px-3 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 ${
+                              errors.phone
+                                ? 'border-rose-400 focus:ring-rose-200'
+                                : 'border-[#DDE5E2] focus:border-[#0F4C4C] focus:ring-[#0F4C4C]/15'
+                            }`}
+                          />
+                        </div>
+                        {errors.phone && (
+                          <p className="mt-1 text-[11px] text-rose-600">{errors.phone}</p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label htmlFor="category" className="mb-1 block text-xs font-semibold">
+                          {t.designation} <span className="text-rose-600">*</span>
+                        </label>
+                        <select
+                          id="category"
+                          name="category"
+                          value={form.category}
+                          onChange={handleChange}
+                          className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3 py-2.5 text-xs outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                        >
+                          {DESIGNATIONS.map((cat) => (
+                            <option key={cat} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Same as WhatsApp tick */}
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-[#526462]">
                       <input
                         type="checkbox"
                         name="sameAsWhatsapp"
                         checked={form.sameAsWhatsapp}
                         onChange={handleChange}
-                        className="h-4 w-4 rounded border-[#DDE5E2] accent-[#0F4C4C]"
+                        className="h-4 w-4 rounded accent-[#0F4C4C]"
                       />
-                      ഇത് തന്നെയാണ് വാട്സ്ആപ്പ് നമ്പർ
+                      {t.sameWa}
                     </label>
-                  </div>
 
-                  {/* Designation */}
-                  <div>
-                    <label
-                      htmlFor="category"
-                      className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
-                    >
-                      വിഭാഗം / Designation <span className="text-rose-600">*</span>
-                    </label>
-                    <select
-                      id="category"
-                      name="category"
-                      value={form.category}
-                      onChange={handleChange}
-                      className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
-                    >
-                      {DESIGNATIONS.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Separate WhatsApp Number if unchecked */}
-                  {!form.sameAsWhatsapp && (
-                    <div className="sm:col-span-2">
-                      <label
-                        htmlFor="whatsapp"
-                        className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
-                      >
-                        വാട്സ്ആപ്പ് നമ്പർ <span className="text-rose-600">*</span>
-                      </label>
-                      <div className="flex">
-                        <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#DDE5E2] bg-[#F1F4F0] px-3 text-sm font-medium text-[#526462]">
-                          +91
-                        </span>
-                        <input
-                          id="whatsapp"
-                          name="whatsapp"
-                          type="tel"
-                          inputMode="numeric"
-                          value={form.whatsapp}
-                          onChange={handleChange}
-                          placeholder="10 അക്ക വാട്സ്ആപ്പ് നമ്പർ"
-                          className={`w-full rounded-r-xl border bg-[#F8F9F5]/60 px-3.5 py-3 text-sm text-[#1B2A29] outline-none transition placeholder:text-[#8A9B96] focus:bg-white focus:ring-2 ${
-                            errors.whatsapp
-                              ? 'border-rose-400 focus:ring-rose-200'
-                              : 'border-[#DDE5E2] focus:border-[#0F4C4C] focus:ring-[#0F4C4C]/15'
-                          }`}
-                        />
+                    {!form.sameAsWhatsapp && (
+                      <div>
+                        <label htmlFor="whatsapp" className="mb-1 block text-xs font-semibold">
+                          {t.waNumber} <span className="text-rose-600">*</span>
+                        </label>
+                        <div className="flex">
+                          <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#DDE5E2] bg-[#F1F4F0] px-2.5 text-xs font-semibold text-[#526462]">
+                            +91
+                          </span>
+                          <input
+                            id="whatsapp"
+                            name="whatsapp"
+                            type="tel"
+                            inputMode="numeric"
+                            value={form.whatsapp}
+                            onChange={handleChange}
+                            placeholder={t.waPh}
+                            className={`w-full rounded-r-xl border bg-[#F8F9F5]/60 px-3 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 ${
+                              errors.whatsapp
+                                ? 'border-rose-400 focus:ring-rose-200'
+                                : 'border-[#DDE5E2] focus:border-[#0F4C4C] focus:ring-[#0F4C4C]/15'
+                            }`}
+                          />
+                        </div>
+                        {errors.whatsapp && (
+                          <p className="mt-1 text-[11px] text-rose-600">{errors.whatsapp}</p>
+                        )}
                       </div>
-                      {errors.whatsapp && (
-                        <p className="mt-1.5 text-xs text-rose-600">{errors.whatsapp}</p>
-                      )}
+                    )}
+
+                    {/* Panchayath & Ward */}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="zone" className="mb-1 block text-xs font-semibold">
+                          {t.panchayath} <span className="text-rose-600">*</span>
+                        </label>
+                        <select
+                          id="zone"
+                          name="zone"
+                          value={form.zone}
+                          onChange={handleChange}
+                          className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3 py-2.5 text-xs outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                        >
+                          {ZONES.map((z) => (
+                            <option key={z} value={z}>
+                              {z}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label htmlFor="unit" className="mb-1 block text-xs font-semibold">
+                          {t.ward} <span className="text-rose-600">*</span>
+                        </label>
+                        <select
+                          id="unit"
+                          name="unit"
+                          value={form.unit}
+                          onChange={handleChange}
+                          className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3 py-2.5 text-xs outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                        >
+                          {(PANCHAYATH_WARDS[form.zone] || []).map((ward) => (
+                            <option key={ward} value={ward}>
+                              {ward}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
-                  )}
 
-                  {/* Panchayath */}
-                  <div>
-                    <label
-                      htmlFor="zone"
-                      className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
-                    >
-                      പഞ്ചായത്ത് / മുൻസിപ്പാലിറ്റി <span className="text-rose-600">*</span>
-                    </label>
-                    <select
-                      id="zone"
-                      name="zone"
-                      value={form.zone}
-                      onChange={handleChange}
-                      className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
-                    >
-                      {ZONES.map((z) => (
-                        <option key={z} value={z}>
-                          {z}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.zone && (
-                      <p className="mt-1.5 text-xs text-rose-600">{errors.zone}</p>
-                    )}
-                  </div>
+                    {/* Place */}
+                    <div>
+                      <label htmlFor="place" className="mb-1 block text-xs font-semibold">
+                        {t.place} <span className="font-normal text-[#526462]">{t.optional}</span>
+                      </label>
+                      <input
+                        id="place"
+                        name="place"
+                        type="text"
+                        value={form.place}
+                        onChange={handleChange}
+                        placeholder={t.placePh}
+                        className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3.5 py-2.5 text-sm outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                      />
+                    </div>
 
-                  {/* Ward & Place */}
-                  <div>
-                    <label
-                      htmlFor="unit"
-                      className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
-                    >
-                      വാർഡ് & സ്ഥലം <span className="text-rose-600">*</span>
-                    </label>
-                    <select
-                      id="unit"
-                      name="unit"
-                      value={form.unit}
-                      onChange={handleChange}
-                      className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
-                    >
-                      {(PANCHAYATH_WARDS[form.zone] || []).map((ward) => (
-                        <option key={ward} value={ward}>
-                          {ward}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.unit && (
-                      <p className="mt-1.5 text-xs text-rose-600">{errors.unit}</p>
-                    )}
-                  </div>
+                    {/* Notes */}
+                    <div>
+                      <label htmlFor="notes" className="mb-1 block text-xs font-semibold">
+                        {t.notes} <span className="font-normal text-[#526462]">{t.optional}</span>
+                      </label>
+                      <textarea
+                        id="notes"
+                        name="notes"
+                        rows={2}
+                        value={form.notes}
+                        onChange={handleChange}
+                        placeholder={t.notesPh}
+                        className="w-full resize-none rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3.5 py-2 text-sm outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                      />
+                    </div>
 
-                  {/* Type Place (optional) */}
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="place"
-                      className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0F4C4C] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#176B6B] disabled:opacity-65"
                     >
-                      സ്ഥലം / ലാൻഡ്‌മാർക്ക് (Place){' '}
-                      <span className="font-normal text-[#526462]">(നിർബന്ധമില്ല)</span>
-                    </label>
-                    <input
-                      id="place"
-                      name="place"
-                      type="text"
-                      value={form.place}
-                      onChange={handleChange}
-                      placeholder="ഉദാ: നാലാം കല്ല്, ജുമാ മസ്ജിദ് റോഡ്"
-                      className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition placeholder:text-[#8A9B96] focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
-                    />
-                  </div>
-
-                  {/* Notes */}
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="notes"
-                      className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
-                    >
-                      കുറിപ്പുകൾ <span className="font-normal text-[#526462]">(നിർബന്ധമില്ല)</span>
-                    </label>
-                    <textarea
-                      id="notes"
-                      name="notes"
-                      rows={3}
-                      value={form.notes}
-                      onChange={handleChange}
-                      placeholder="കൂടെ വരുന്ന കുട്ടികളുടെ എണ്ണം അല്ലെങ്കിൽ മറ്റു നിർദ്ദേശങ്ങൾ"
-                      className="w-full resize-none rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition placeholder:text-[#8A9B96] focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="mt-7 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0F4C4C] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#176B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4C4C] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-65"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      രജിസ്റ്റർ ചെയ്യുന്നു…
-                    </>
-                  ) : (
-                    'രജിസ്ട്രേഷൻ പൂർത്തിയാക്കുക'
-                  )}
-                </button>
-              </motion.form>
-            )}
-          </AnimatePresence>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-[#DDE5E2] bg-[#F8F9F5] py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 text-xs text-[#526462] sm:flex-row sm:px-8">
-          <p>
-            © {EVENT_INFO.year} {EVENT_INFO.title}. All rights reserved.
-          </p>
-          <Link to="/admin" className="hover:text-[#0F4C4C] hover:underline">
-            കോ-ഓർഡിനേറ്റർ ലോഗിൻ
-          </Link>
-        </div>
-      </footer>
+                      {submitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          {t.submitting}
+                        </>
+                      ) : (
+                        t.submit
+                      )}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
