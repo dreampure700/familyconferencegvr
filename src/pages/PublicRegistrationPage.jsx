@@ -337,8 +337,8 @@ export default function PublicRegistrationPage() {
         </span>
 
         {/* Poster Lockup: Red Family House + Stacked Title */}
-        <div className="mt-4 flex flex-col items-center">
-          <div className="mb-2 flex items-end justify-center gap-2 sm:gap-3">
+        <div className="mt-4 inline-flex flex-col items-start text-left">
+          <div className="mb-1.5 flex items-end justify-start gap-2 sm:gap-3">
             <span className="font-display text-4xl leading-none font-extrabold tracking-tight text-white drop-shadow sm:text-6xl">
               {lang === 'ml' ? 'ദി' : 'The'}
             </span>
