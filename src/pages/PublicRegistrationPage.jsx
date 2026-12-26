@@ -50,13 +50,13 @@ const COPY = {
     sex: 'ലിംഗം (Sex)',
     phone: 'മൊബൈൽ നമ്പർ',
     phonePh: '10 അക്ക നമ്പർ',
-    sameWa: 'ഇത് തന്നെയാണ് വാട്സ്ആപ്പ് നമ്പർ',
+    sameWa: 'മൊബൈൽ നമ്പർ തന്നെ',
     waNumber: 'വാട്സ്ആപ്പ് നമ്പർ',
     waPh: '10 അക്ക വാട്സ്ആപ്പ് നമ്പർ',
     designation: 'വിഭാഗം / Designation',
     panchayath: 'പഞ്ചായത്ത് / മുൻസിപ്പാലിറ്റി',
-    ward: 'വാർഡ് & സ്ഥലം',
-    place: 'സ്ഥലം / ലാൻഡ്‌മാർക്ക്',
+    ward: 'വാർഡ്',
+    place: 'സ്ഥലം',
     optional: '(നിർബന്ധമില്ല)',
     placePh: 'ഉദാ: നാലാം കല്ല്, ജുമാ മസ്ജിദ് റോഡ്',
     notes: 'കുറിപ്പുകൾ',
@@ -100,13 +100,13 @@ const COPY = {
     sex: 'Sex',
     phone: 'Mobile number',
     phonePh: '10-digit number',
-    sameWa: 'Same as WhatsApp number',
+    sameWa: 'Same as mobile',
     waNumber: 'WhatsApp number',
     waPh: '10-digit WhatsApp number',
     designation: 'Designation',
     panchayath: 'Panchayath / Municipality',
-    ward: 'Ward & Place',
-    place: 'Place / Landmark',
+    ward: 'Ward',
+    place: 'Place',
     optional: '(optional)',
     placePh: 'e.g. Nalam Kallu, Masjid Road',
     notes: 'Notes',
@@ -649,97 +649,96 @@ export default function PublicRegistrationPage() {
                       </div>
                     </div>
 
-                    {/* Mobile & Designation */}
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div>
-                        <label htmlFor="phone" className="mb-1 block text-xs font-semibold">
-                          {t.phone} <span className="text-rose-600">*</span>
-                        </label>
-                        <div className="flex">
-                          <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#DDE5E2] bg-[#F1F4F0] px-2.5 text-xs font-semibold text-[#526462]">
-                            +91
-                          </span>
-                          <input
-                            id="phone"
-                            name="phone"
-                            type="tel"
-                            inputMode="numeric"
-                            value={form.phone}
-                            onChange={handleChange}
-                            placeholder={t.phonePh}
-                            className={`w-full rounded-r-xl border bg-[#F8F9F5]/60 px-3 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 ${
-                              errors.phone
-                                ? 'border-rose-400 focus:ring-rose-200'
-                                : 'border-[#DDE5E2] focus:border-[#0F4C4C] focus:ring-[#0F4C4C]/15'
-                            }`}
-                          />
-                        </div>
-                        {errors.phone && (
-                          <p className="mt-1 text-[11px] text-rose-600">{errors.phone}</p>
-                        )}
-                      </div>
-
-                      <div>
-                        <label htmlFor="category" className="mb-1 block text-xs font-semibold">
-                          {t.designation} <span className="text-rose-600">*</span>
-                        </label>
-                        <select
-                          id="category"
-                          name="category"
-                          value={form.category}
+                    {/* Mobile Number */}
+                    <div>
+                      <label htmlFor="phone" className="mb-1 block text-xs font-semibold">
+                        {t.phone} <span className="text-rose-600">*</span>
+                      </label>
+                      <div className="flex">
+                        <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#DDE5E2] bg-[#F1F4F0] px-2.5 text-xs font-semibold text-[#526462]">
+                          +91
+                        </span>
+                        <input
+                          id="phone"
+                          name="phone"
+                          type="tel"
+                          inputMode="numeric"
+                          value={form.phone}
                           onChange={handleChange}
-                          className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3 py-2.5 text-xs outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
-                        >
-                          {DESIGNATIONS.map((cat) => (
-                            <option key={cat} value={cat}>
-                              {cat}
-                            </option>
-                          ))}
-                        </select>
+                          placeholder={t.phonePh}
+                          className={`w-full rounded-r-xl border bg-[#F8F9F5]/60 px-3 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 ${
+                            errors.phone
+                              ? 'border-rose-400 focus:ring-rose-200'
+                              : 'border-[#DDE5E2] focus:border-[#0F4C4C] focus:ring-[#0F4C4C]/15'
+                          }`}
+                        />
                       </div>
+                      {errors.phone && (
+                        <p className="mt-1 text-[11px] text-rose-600">{errors.phone}</p>
+                      )}
                     </div>
 
-                    {/* Same as WhatsApp tick */}
-                    <label className="flex cursor-pointer items-center gap-2 text-xs text-[#526462]">
-                      <input
-                        type="checkbox"
-                        name="sameAsWhatsapp"
-                        checked={form.sameAsWhatsapp}
-                        onChange={handleChange}
-                        className="h-4 w-4 rounded accent-[#0F4C4C]"
-                      />
-                      {t.sameWa}
-                    </label>
-
-                    {!form.sameAsWhatsapp && (
-                      <div>
-                        <label htmlFor="whatsapp" className="mb-1 block text-xs font-semibold">
+                    {/* WhatsApp Number right below Mobile with side tick */}
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label htmlFor="whatsapp" className="text-xs font-semibold">
                           {t.waNumber} <span className="text-rose-600">*</span>
                         </label>
-                        <div className="flex">
-                          <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#DDE5E2] bg-[#F1F4F0] px-2.5 text-xs font-semibold text-[#526462]">
-                            +91
-                          </span>
+                        <label className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-[#0F4C4C]">
                           <input
-                            id="whatsapp"
-                            name="whatsapp"
-                            type="tel"
-                            inputMode="numeric"
-                            value={form.whatsapp}
+                            type="checkbox"
+                            name="sameAsWhatsapp"
+                            checked={form.sameAsWhatsapp}
                             onChange={handleChange}
-                            placeholder={t.waPh}
-                            className={`w-full rounded-r-xl border bg-[#F8F9F5]/60 px-3 py-2.5 text-sm outline-none focus:bg-white focus:ring-2 ${
-                              errors.whatsapp
-                                ? 'border-rose-400 focus:ring-rose-200'
-                                : 'border-[#DDE5E2] focus:border-[#0F4C4C] focus:ring-[#0F4C4C]/15'
-                            }`}
+                            className="h-3.5 w-3.5 rounded accent-[#0F4C4C]"
                           />
-                        </div>
-                        {errors.whatsapp && (
-                          <p className="mt-1 text-[11px] text-rose-600">{errors.whatsapp}</p>
-                        )}
+                          {t.sameWa}
+                        </label>
                       </div>
-                    )}
+                      <div className="flex">
+                        <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#DDE5E2] bg-[#F1F4F0] px-2.5 text-xs font-semibold text-[#526462]">
+                          +91
+                        </span>
+                        <input
+                          id="whatsapp"
+                          name="whatsapp"
+                          type="tel"
+                          inputMode="numeric"
+                          disabled={form.sameAsWhatsapp}
+                          value={form.sameAsWhatsapp ? form.phone : form.whatsapp}
+                          onChange={handleChange}
+                          placeholder={t.waPh}
+                          className={`w-full rounded-r-xl border px-3 py-2.5 text-sm outline-none focus:ring-2 disabled:bg-[#EEF2EF] disabled:text-[#526462] ${
+                            errors.whatsapp
+                              ? 'border-rose-400 bg-white focus:ring-rose-200'
+                              : 'border-[#DDE5E2] bg-[#F8F9F5]/60 focus:border-[#0F4C4C] focus:bg-white focus:ring-[#0F4C4C]/15'
+                          }`}
+                        />
+                      </div>
+                      {errors.whatsapp && !form.sameAsWhatsapp && (
+                        <p className="mt-1 text-[11px] text-rose-600">{errors.whatsapp}</p>
+                      )}
+                    </div>
+
+                    {/* Designation */}
+                    <div>
+                      <label htmlFor="category" className="mb-1 block text-xs font-semibold">
+                        {t.designation} <span className="text-rose-600">*</span>
+                      </label>
+                      <select
+                        id="category"
+                        name="category"
+                        value={form.category}
+                        onChange={handleChange}
+                        className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3 py-2.5 text-xs outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                      >
+                        {DESIGNATIONS.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
                     {/* Panchayath & Ward */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -795,22 +794,6 @@ export default function PublicRegistrationPage() {
                         onChange={handleChange}
                         placeholder={t.placePh}
                         className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3.5 py-2.5 text-sm outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
-                      />
-                    </div>
-
-                    {/* Notes */}
-                    <div>
-                      <label htmlFor="notes" className="mb-1 block text-xs font-semibold">
-                        {t.notes} <span className="font-normal text-[#526462]">{t.optional}</span>
-                      </label>
-                      <textarea
-                        id="notes"
-                        name="notes"
-                        rows={2}
-                        value={form.notes}
-                        onChange={handleChange}
-                        placeholder={t.notesPh}
-                        className="w-full resize-none rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3.5 py-2 text-sm outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
                       />
                     </div>
 
