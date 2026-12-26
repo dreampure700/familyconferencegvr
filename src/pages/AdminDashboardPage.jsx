@@ -16,6 +16,8 @@ import {
   AlertCircle,
   RotateCcw,
   ExternalLink,
+  Settings,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -29,6 +31,8 @@ import {
   subscribeToRegistrations,
   updateRegistrationStatus,
   deleteRegistration,
+  restoreRegistration,
+  permanentlyDeleteRegistration,
   formatTimestamp,
 } from '../lib/registrations';
 import { exportRegistrationsToCsv } from '../utils/exportCsv';
@@ -95,23 +99,33 @@ export default function AdminDashboardPage() {
     setTimeout(() => setToast(''), 2600);
   };
 
+  const activeRegistrations = useMemo(
+    () => registrations.filter((r) => !r.deletedAt),
+    [registrations]
+  );
+
+  const trashedRegistrations = useMemo(
+    () => registrations.filter((r) => Boolean(r.deletedAt)),
+    [registrations]
+  );
+
   // Summary metrics
   const stats = useMemo(() => {
-    const total = registrations.length;
-    const pending = registrations.filter((r) => r.callStatus === 'Pending').length;
-    const confirmed = registrations.filter(
+    const total = activeRegistrations.length;
+    const pending = activeRegistrations.filter((r) => r.callStatus === 'Pending').length;
+    const confirmed = activeRegistrations.filter(
       (r) => r.callStatus === 'Called - Confirmed'
     ).length;
-    const whatsappSent = registrations.filter(
+    const whatsappSent = activeRegistrations.filter(
       (r) => r.callStatus === 'WhatsApp Sent'
     ).length;
-    const notReachable = registrations.filter(
+    const notReachable = activeRegistrations.filter(
       (r) => r.callStatus === 'Not Reachable'
     ).length;
-    const cancelled = registrations.filter((r) => r.callStatus === 'Cancelled').length;
+    const cancelled = activeRegistrations.filter((r) => r.callStatus === 'Cancelled').length;
 
     const zoneCounts = ZONES.map((zone) => {
-      const zoneItems = registrations.filter((r) => r.zone === zone);
+      const zoneItems = activeRegistrations.filter((r) => r.zone === zone);
       return {
         zone,
         total: zoneItems.length,
@@ -122,12 +136,12 @@ export default function AdminDashboardPage() {
     });
 
     return { total, pending, confirmed, whatsappSent, notReachable, cancelled, zoneCounts };
-  }, [registrations]);
+  }, [activeRegistrations]);
 
   // Filtered for Zone Report / Individuals
   const filteredRegistrations = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return registrations.filter((r) => {
+    return activeRegistrations.filter((r) => {
       const matchZone = zoneFilter === 'All' || r.zone === zoneFilter;
       const matchStatus = statusFilter === 'All' || r.callStatus === statusFilter;
       const matchQuery =
@@ -138,16 +152,16 @@ export default function AdminDashboardPage() {
         r.unit?.toLowerCase().includes(q);
       return matchZone && matchStatus && matchQuery;
     });
-  }, [registrations, zoneFilter, statusFilter, searchQuery]);
+  }, [activeRegistrations, zoneFilter, statusFilter, searchQuery]);
 
   // Filtered for Campaign tab
   const campaignList = useMemo(() => {
-    return registrations.filter((r) => {
+    return activeRegistrations.filter((r) => {
       const matchZone = campaignZone === 'All' || r.zone === campaignZone;
       const matchStatus = campaignStatus === 'All' || r.callStatus === campaignStatus;
       return matchZone && matchStatus;
     });
-  }, [registrations, campaignZone, campaignStatus]);
+  }, [activeRegistrations, campaignZone, campaignStatus]);
 
   const handleQuickStatusChange = async (docId, newStatus) => {
     setUpdatingId(docId);
@@ -168,7 +182,18 @@ export default function AdminDashboardPage() {
 
   const handleDelete = async (docId) => {
     await deleteRegistration(docId);
-    showToast('Registration deleted');
+    showToast('Moved to Trash');
+  };
+
+  const handleRestore = async (docId) => {
+    await restoreRegistration(docId);
+    showToast('Restored from Trash');
+  };
+
+  const handlePermanentDelete = async (docId, name) => {
+    if (!window.confirm(`Permanently delete ${name}? This cannot be undone.`)) return;
+    await permanentlyDeleteRegistration(docId);
+    showToast('Permanently deleted');
   };
 
   return (
@@ -191,6 +216,26 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {!isCampaignOnly && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('settings')}
+                aria-label="Settings and Trash"
+                title="Settings / Trash"
+                className={`relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border transition ${
+                  activeTab === 'settings'
+                    ? 'border-[#0F4C4C] bg-[#0F4C4C] text-white'
+                    : 'border-[#DDE5E2] text-[#526462] hover:border-[#0F4C4C]/40 hover:text-[#0F4C4C]'
+                }`}
+              >
+                <Settings className="h-4 w-4" />
+                {trashedRegistrations.length > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                    {trashedRegistrations.length}
+                  </span>
+                )}
+              </button>
+            )}
             <Link
               to="/"
               className="hidden items-center gap-1.5 rounded-xl border border-[#DDE5E2] px-3 py-2 text-xs font-medium text-[#526462] transition hover:border-[#0F4C4C]/40 hover:text-[#0F4C4C] sm:inline-flex"
@@ -525,66 +570,155 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-[#DDE5E2] bg-white">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="border-b border-[#DDE5E2] bg-[#F8F9F5] text-xs font-semibold text-[#526462]">
-                        <tr>
-                          <th className="px-4 py-3">Reg ID</th>
-                          <th className="px-4 py-3">Name</th>
-                          <th className="px-4 py-3">Category</th>
-                          <th className="px-4 py-3">Zone / Unit</th>
-                          <th className="px-4 py-3">Status</th>
-                          <th className="px-4 py-3">Registered</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#EEF2EF]">
-                        {filteredRegistrations.length === 0 ? (
-                          <tr>
-                            <td colSpan={6} className="px-4 py-10 text-center text-[#526462]">
-                              No matching registrations found.
-                            </td>
-                          </tr>
-                        ) : (
-                          filteredRegistrations.map((person) => (
-                            <tr
-                              key={person.id}
-                              onClick={() => setSelectedPerson(person)}
-                              className="cursor-pointer transition hover:bg-[#F8F9F5]"
-                            >
-                              <td className="whitespace-nowrap px-4 py-3 font-medium text-[#0F4C4C]">
-                                {person.registrationId}
-                              </td>
-                              <td className="px-4 py-3">
-                                <p className="font-medium text-[#1B2A29]">{person.fullName}</p>
-                                <p className="text-xs text-[#526462]">+91 {person.phone}</p>
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3 text-[#526462]">
-                                {person.category}
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3">
-                                <p className="text-[#1B2A29]">{person.zone}</p>
-                                <p className="text-xs text-[#526462]">{person.unit}</p>
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3">
-                                <span
-                                  className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
-                                    STATUS_STYLES[person.callStatus] || STATUS_STYLES.Pending
-                                  }`}
-                                >
-                                  {person.callStatus}
-                                </span>
-                              </td>
-                              <td className="whitespace-nowrap px-4 py-3 text-xs text-[#526462]">
-                                {formatTimestamp(person.createdAt)}
-                              </td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
+                {/* Delegate Cards Grid */}
+                {filteredRegistrations.length === 0 ? (
+                  <div className="rounded-2xl border border-[#DDE5E2] bg-white px-4 py-12 text-center text-sm text-[#526462]">
+                    No matching registrations found.
                   </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {filteredRegistrations.map((person) => {
+                      const waText = encodeURIComponent(fillTemplate(messageTemplate, person));
+                      const waNumber = person.whatsapp || person.phone;
+                      return (
+                        <div
+                          key={person.id}
+                          className="flex flex-col justify-between rounded-2xl border border-[#DDE5E2] bg-white p-5 shadow-xs transition hover:border-[#0F4C4C]/35"
+                        >
+                          <div
+                            onClick={() => setSelectedPerson(person)}
+                            className="cursor-pointer"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="text-[11px] font-semibold tracking-wide text-[#0F4C4C]">
+                                  {person.registrationId}
+                                </p>
+                                <h3 className="mt-0.5 truncate font-display text-lg font-semibold text-[#1B2A29]">
+                                  {person.fullName}
+                                </h3>
+                              </div>
+                              <span
+                                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
+                                  STATUS_STYLES[person.callStatus] || STATUS_STYLES.Pending
+                                }`}
+                              >
+                                {person.callStatus}
+                              </span>
+                            </div>
+
+                            <div className="mt-3 space-y-1 text-xs text-[#526462]">
+                              <p>
+                                <span className="font-medium text-[#1B2A29]">{person.category}</span>
+                                {person.sex ? ` • ${person.sex}` : ''}
+                              </p>
+                              <p>
+                                {person.zone} • {person.unit}
+                              </p>
+                              {person.place && <p>{person.place}</p>}
+                              <p className="pt-1 font-medium text-[#1B2A29]">+91 {person.phone}</p>
+                            </div>
+                          </div>
+
+                          <div className="mt-4 flex items-center gap-2 border-t border-[#EEF2EF] pt-3.5">
+                            <a
+                              href={`tel:+91${person.phone}`}
+                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                              Call
+                            </a>
+                            <a
+                              href={`https://wa.me/91${waNumber}?text=${waText}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              WhatsApp
+                            </a>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* SETTINGS / TRASH TAB */}
+            {activeTab === 'settings' && !isCampaignOnly && (
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-xl font-semibold text-[#1B2A29]">
+                      Settings — Trash
+                    </h2>
+                    <p className="text-sm text-[#526462]">
+                      Deleted registrations are stored here. Restore them anytime or delete permanently.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+                    {trashedRegistrations.length} item(s) in Trash
+                  </span>
                 </div>
+
+                {trashedRegistrations.length === 0 ? (
+                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-12 text-center text-sm text-[#526462]">
+                    Trash is empty.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {trashedRegistrations.map((person) => (
+                      <div
+                        key={person.id}
+                        className="flex flex-col justify-between rounded-2xl border border-rose-200 bg-white p-5"
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-semibold text-rose-700">
+                                {person.registrationId}
+                              </p>
+                              <h3 className="mt-0.5 truncate font-display text-lg font-semibold text-[#1B2A29]">
+                                {person.fullName}
+                              </h3>
+                            </div>
+                            <span className="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                              Deleted
+                            </span>
+                          </div>
+                          <div className="mt-2 space-y-1 text-xs text-[#526462]">
+                            <p>+91 {person.phone}</p>
+                            <p>
+                              {person.zone} • {person.unit}
+                            </p>
+                            <p>Deleted: {formatTimestamp(person.deletedAt)}</p>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 flex items-center gap-2 border-t border-[#EEF2EF] pt-3.5">
+                          <button
+                            type="button"
+                            onClick={() => handleRestore(person.id)}
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
+                          >
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            Restore
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handlePermanentDelete(person.id, person.fullName)}
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

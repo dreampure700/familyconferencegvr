@@ -20,6 +20,7 @@ function mapRow(row) {
     remarks: row.remarks || '',
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    deletedAt: row.deleted_at || null,
   };
 }
 
@@ -135,6 +136,22 @@ export async function updateRegistrationStatus(docId, callStatus, remarks) {
 }
 
 export async function deleteRegistration(docId) {
+  const { error } = await supabase
+    .from(TABLE)
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', docId);
+  if (error) throw new Error(error.message);
+}
+
+export async function restoreRegistration(docId) {
+  const { error } = await supabase
+    .from(TABLE)
+    .update({ deleted_at: null, updated_at: new Date().toISOString() })
+    .eq('id', docId);
+  if (error) throw new Error(error.message);
+}
+
+export async function permanentlyDeleteRegistration(docId) {
   const { error } = await supabase.from(TABLE).delete().eq('id', docId);
   if (error) throw new Error(error.message);
 }
