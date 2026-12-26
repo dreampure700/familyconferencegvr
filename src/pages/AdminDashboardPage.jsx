@@ -856,9 +856,13 @@ export default function AdminDashboardPage() {
       {/* Floating App-Style Bottom Navigation Bar */}
       <nav
         aria-label="Admin navigation"
-        className="fixed right-0 bottom-4 left-0 z-40 flex justify-center px-4"
+        className="fixed right-0 bottom-0 left-0 z-40 flex justify-center px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       >
-        <div className="flex w-full max-w-md items-center justify-around rounded-2xl border border-[#DDE5E2] bg-white/95 p-1.5 shadow-xl shadow-[#0F4C4C]/12 backdrop-blur-md">
+        <div
+          className={`flex w-full items-center justify-around rounded-2xl border border-[#DDE5E2] bg-white/95 p-1.5 shadow-xl shadow-[#0F4C4C]/15 backdrop-blur-md ${
+            isCampaignOnly ? 'max-w-[260px]' : 'max-w-md'
+          }`}
+        >
           {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -867,19 +871,19 @@ export default function AdminDashboardPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-2 py-2 text-[11px] font-semibold transition ${
+                className={`relative flex min-h-[48px] flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition active:scale-95 ${
                   isActive
                     ? 'bg-[#0F4C4C] text-white shadow-sm'
                     : 'text-[#526462] hover:bg-[#F8F9F5] hover:text-[#0F4C4C]'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-[18px] w-[18px]" />
                 <span>{tab.label}</span>
                 {tab.id === 'campaign' && stats.pending > 0 && !isActive && (
-                  <span className="absolute top-1 right-2 h-2 w-2 rounded-full bg-amber-500" />
+                  <span className="absolute top-1.5 right-3 h-2 w-2 rounded-full bg-amber-500" />
                 )}
                 {tab.id === 'settings' && trashedRegistrations.length > 0 && !isActive && (
-                  <span className="absolute top-1 right-2 h-2 w-2 rounded-full bg-rose-500" />
+                  <span className="absolute top-1.5 right-3 h-2 w-2 rounded-full bg-rose-500" />
                 )}
               </button>
             );
