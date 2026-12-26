@@ -300,7 +300,7 @@ export default function PublicRegistrationPage() {
         <img
           src="/wisdom-logo.png"
           alt="Wisdom Islamic Organization"
-          className="h-8 w-auto object-contain brightness-0 invert sm:h-9"
+          className="h-8 w-auto object-contain sm:h-9"
         />
 
         <div className="flex items-center gap-2">
