@@ -181,7 +181,7 @@ export default function OverviewClusterView({
       <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5 sm:p-6">
         <div className="mb-4">
           <h2 className="font-display text-lg font-semibold text-[#1B2A29]">
-            Unit Cluster Report
+            Unit Report
           </h2>
           <p className="text-xs text-[#526462]">
             Guruvayoor Zone — 4 units target & progress

@@ -8,6 +8,7 @@ const UNITS = ['VADAKKEKAD', 'PUNNAYOORKULAM', 'KOCHANNOOR', 'PILLAKKAD'];
 export default function ClusterMappingSettings({ showToast }) {
   const [mappings, setMappings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [filterPanchayath, setFilterPanchayath] = useState('All');
   const [newPanchayath, setNewPanchayath] = useState('');
   const [newWard, setNewWard] = useState('');
   const [newUnit, setNewUnit] = useState('VADAKKEKAD');
@@ -31,6 +32,11 @@ export default function ClusterMappingSettings({ showToast }) {
     const set = new Set([...ZONES, ...mappings.map((m) => m.panchayath)]);
     return Array.from(set).sort();
   }, [mappings]);
+
+  const visibleMappings = useMemo(() => {
+    if (filterPanchayath === 'All') return mappings;
+    return mappings.filter((m) => m.panchayath === filterPanchayath);
+  }, [mappings, filterPanchayath]);
 
   const handleUnitChange = async (id, unitCluster) => {
     const { error } = await supabase
@@ -90,13 +96,28 @@ export default function ClusterMappingSettings({ showToast }) {
 
   return (
     <div className="rounded-2xl border border-[#DDE5E2] bg-white p-4 sm:p-6">
-      <div className="mb-4">
-        <h3 className="font-display text-lg font-semibold text-[#1B2A29]">
-          Panchayath & Ward → Unit Mapping
-        </h3>
-        <p className="text-xs text-[#526462]">
-          Select an existing panchayath to add a missing ward, or type a new panchayath name.
-        </p>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 className="font-display text-lg font-semibold text-[#1B2A29]">
+            Panchayath & Ward → Unit Mapping
+          </h3>
+          <p className="text-xs text-[#526462]">
+            Select a panchayath to view and edit its wards and assigned unit.
+          </p>
+        </div>
+
+        <select
+          value={filterPanchayath}
+          onChange={(e) => setFilterPanchayath(e.target.value)}
+          className="rounded-xl border border-[#DDE5E2] bg-[#F8F9F5] px-3 py-2 text-xs font-semibold text-[#0F4C4C] outline-none focus:border-[#0F4C4C]"
+        >
+          <option value="All">All Panchayaths</option>
+          {panchayathOptions.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* Add Panchayath / Ward Form */}
@@ -160,12 +181,12 @@ export default function ClusterMappingSettings({ showToast }) {
               <tr>
                 <th className="px-3 py-2.5">Panchayath</th>
                 <th className="px-3 py-2.5">Ward</th>
-                <th className="px-3 py-2.5">Unit Cluster</th>
+                <th className="px-3 py-2.5">Unit</th>
                 <th className="px-2 py-2.5 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EEF2EF]">
-              {mappings.map((m) => (
+              {visibleMappings.map((m) => (
                 <tr key={m.id} className="hover:bg-[#F8F9F5]/60">
                   <td className="px-3 py-2.5 font-semibold text-[#1B2A29]">
                     {m.panchayath}
