@@ -149,8 +149,49 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
     );
   }
 
+  const campaignStats = useMemo(() => {
+    const total = filtered.length;
+    const called = filtered.filter((c) => c.call_status === 'Called - Confirmed').length;
+    const waSent = filtered.filter((c) => c.call_status === 'WhatsApp Sent').length;
+    return {
+      total,
+      called,
+      waSent,
+      calledPct: total > 0 ? Math.round((called / total) * 100) : 0,
+      waPct: total > 0 ? Math.round((waSent / total) * 100) : 0,
+    };
+  }, [filtered]);
+
   return (
     <div className="space-y-4">
+      {/* Live Campaign Summary Report (updates per unit/wing filter) */}
+      <div className="grid grid-cols-3 gap-2">
+        <div className="rounded-2xl border border-[#DDE5E2] bg-white p-3 text-center">
+          <p className="text-[10px] font-medium text-[#526462] sm:text-xs">Total</p>
+          <p className="mt-0.5 font-display text-2xl font-bold text-[#1B2A29]">
+            {campaignStats.total}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3 text-center">
+          <p className="text-[10px] font-medium text-emerald-700 sm:text-xs">Called</p>
+          <p className="mt-0.5 font-display text-xl font-bold text-emerald-800 sm:text-2xl">
+            {campaignStats.called}/{campaignStats.total}
+          </p>
+          <p className="text-[10px] font-semibold text-emerald-700">
+            {campaignStats.calledPct}%
+          </p>
+        </div>
+        <div className="rounded-2xl border border-sky-200 bg-sky-50/50 p-3 text-center">
+          <p className="text-[10px] font-medium text-sky-700 sm:text-xs">WhatsApp</p>
+          <p className="mt-0.5 font-display text-xl font-bold text-sky-800 sm:text-2xl">
+            {campaignStats.waSent}/{campaignStats.total}
+          </p>
+          <p className="text-[10px] font-semibold text-sky-700">
+            {campaignStats.waPct}%
+          </p>
+        </div>
+      </div>
+
       {/* Header & Search */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
