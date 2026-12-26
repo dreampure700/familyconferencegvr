@@ -17,7 +17,13 @@ import {
   Check,
   Download,
 } from 'lucide-react';
-import { EVENT_INFO, ZONES, CATEGORIES } from '../constants/eventConfig';
+import {
+  EVENT_INFO,
+  SEX_OPTIONS,
+  DESIGNATIONS,
+  PANCHAYATH_WARDS,
+  ZONES,
+} from '../constants/eventConfig';
 import { createRegistration } from '../lib/registrations';
 
 const HERO_CONTAINER = {
@@ -60,10 +66,13 @@ const HIGHLIGHTS = [
 
 const INITIAL_FORM = {
   fullName: '',
+  sex: SEX_OPTIONS[0],
   phone: '',
-  category: CATEGORIES[0],
+  sameAsWhatsapp: true,
+  whatsapp: '',
+  category: DESIGNATIONS[0],
   zone: ZONES[0],
-  unit: '',
+  unit: PANCHAYATH_WARDS[ZONES[0]][0],
   notes: '',
 };
 
@@ -93,8 +102,29 @@ export default function PublicRegistrationPage() {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    const nextValue = name === 'phone' ? value.replace(/\D/g, '').slice(0, 10) : value;
+    const { name, value, type, checked } = e.target;
+    if (type === 'checkbox') {
+      setForm((prev) => ({
+        ...prev,
+        [name]: checked,
+        whatsapp: checked ? prev.phone : prev.whatsapp,
+      }));
+      return;
+    }
+
+    if (name === 'zone') {
+      const firstWard = PANCHAYATH_WARDS[value]?.[0] || '';
+      setForm((prev) => ({ ...prev, zone: value, unit: firstWard }));
+      if (errors.zone || errors.unit) {
+        setErrors((prev) => ({ ...prev, zone: '', unit: '' }));
+      }
+      return;
+    }
+
+    const nextValue =
+      name === 'phone' || name === 'whatsapp'
+        ? value.replace(/\D/g, '').slice(0, 10)
+        : value;
     setForm((prev) => ({ ...prev, [name]: nextValue }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
@@ -110,11 +140,14 @@ export default function PublicRegistrationPage() {
     if (!/^[0-9]{10}$/.test(form.phone)) {
       next.phone = '10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.';
     }
-    if (!form.zone) {
-      next.zone = 'സോൺ തിരഞ്ഞെടുക്കുക.';
+    if (!form.sameAsWhatsapp && !/^[0-9]{10}$/.test(form.whatsapp)) {
+      next.whatsapp = '10 അക്ക വാട്സ്ആപ്പ് നമ്പർ നൽകുക.';
     }
-    if (!form.unit.trim()) {
-      next.unit = 'യൂണിറ്റ് അല്ലെങ്കിൽ സ്ഥലം നൽകുക.';
+    if (!form.zone) {
+      next.zone = 'പഞ്ചായത്ത് തിരഞ്ഞെടുക്കുക.';
+    }
+    if (!form.unit) {
+      next.unit = 'വാർഡ് തിരഞ്ഞെടുക്കുക.';
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -462,13 +495,42 @@ export default function PublicRegistrationPage() {
                     )}
                   </div>
 
-                  {/* Mobile / WhatsApp */}
+                  {/* Sex: Male / Female */}
+                  <div className="sm:col-span-2">
+                    <span className="mb-1.5 block text-sm font-medium text-[#1B2A29]">
+                      ലിംഗം (Sex) <span className="text-rose-600">*</span>
+                    </span>
+                    <div className="grid grid-cols-2 gap-3">
+                      {SEX_OPTIONS.map((option) => (
+                        <label
+                          key={option}
+                          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition ${
+                            form.sex === option
+                              ? 'border-[#0F4C4C] bg-[#0F4C4C]/8 text-[#0F4C4C]'
+                              : 'border-[#DDE5E2] bg-[#F8F9F5]/60 text-[#526462] hover:border-[#0F4C4C]/40'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="sex"
+                            value={option}
+                            checked={form.sex === option}
+                            onChange={handleChange}
+                            className="accent-[#0F4C4C]"
+                          />
+                          {option}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Mobile Number */}
                   <div>
                     <label
                       htmlFor="phone"
                       className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
                     >
-                      മൊബൈൽ / വാട്സ്ആപ്പ് നമ്പർ <span className="text-rose-600">*</span>
+                      മൊബൈൽ നമ്പർ <span className="text-rose-600">*</span>
                     </label>
                     <div className="flex">
                       <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#DDE5E2] bg-[#F1F4F0] px-3 text-sm font-medium text-[#526462]">
@@ -493,15 +555,26 @@ export default function PublicRegistrationPage() {
                     {errors.phone && (
                       <p className="mt-1.5 text-xs text-rose-600">{errors.phone}</p>
                     )}
+
+                    <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-xs text-[#526462]">
+                      <input
+                        type="checkbox"
+                        name="sameAsWhatsapp"
+                        checked={form.sameAsWhatsapp}
+                        onChange={handleChange}
+                        className="h-4 w-4 rounded border-[#DDE5E2] accent-[#0F4C4C]"
+                      />
+                      ഇത് തന്നെയാണ് വാട്സ്ആപ്പ് നമ്പർ
+                    </label>
                   </div>
 
-                  {/* Gender / Category */}
+                  {/* Designation */}
                   <div>
                     <label
                       htmlFor="category"
                       className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
                     >
-                      വിഭാഗം <span className="text-rose-600">*</span>
+                      വിഭാഗം / Designation <span className="text-rose-600">*</span>
                     </label>
                     <select
                       id="category"
@@ -510,7 +583,7 @@ export default function PublicRegistrationPage() {
                       onChange={handleChange}
                       className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
                     >
-                      {CATEGORIES.map((cat) => (
+                      {DESIGNATIONS.map((cat) => (
                         <option key={cat} value={cat}>
                           {cat}
                         </option>
@@ -518,13 +591,47 @@ export default function PublicRegistrationPage() {
                     </select>
                   </div>
 
-                  {/* Zone */}
+                  {/* Separate WhatsApp Number if unchecked */}
+                  {!form.sameAsWhatsapp && (
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="whatsapp"
+                        className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
+                      >
+                        വാട്സ്ആപ്പ് നമ്പർ <span className="text-rose-600">*</span>
+                      </label>
+                      <div className="flex">
+                        <span className="inline-flex items-center rounded-l-xl border border-r-0 border-[#DDE5E2] bg-[#F1F4F0] px-3 text-sm font-medium text-[#526462]">
+                          +91
+                        </span>
+                        <input
+                          id="whatsapp"
+                          name="whatsapp"
+                          type="tel"
+                          inputMode="numeric"
+                          value={form.whatsapp}
+                          onChange={handleChange}
+                          placeholder="10 അക്ക വാട്സ്ആപ്പ് നമ്പർ"
+                          className={`w-full rounded-r-xl border bg-[#F8F9F5]/60 px-3.5 py-3 text-sm text-[#1B2A29] outline-none transition placeholder:text-[#8A9B96] focus:bg-white focus:ring-2 ${
+                            errors.whatsapp
+                              ? 'border-rose-400 focus:ring-rose-200'
+                              : 'border-[#DDE5E2] focus:border-[#0F4C4C] focus:ring-[#0F4C4C]/15'
+                          }`}
+                        />
+                      </div>
+                      {errors.whatsapp && (
+                        <p className="mt-1.5 text-xs text-rose-600">{errors.whatsapp}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Panchayath */}
                   <div>
                     <label
                       htmlFor="zone"
                       className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
                     >
-                      സോൺ <span className="text-rose-600">*</span>
+                      പഞ്ചായത്ത് / മുൻസിപ്പാലിറ്റി <span className="text-rose-600">*</span>
                     </label>
                     <select
                       id="zone"
@@ -544,27 +651,27 @@ export default function PublicRegistrationPage() {
                     )}
                   </div>
 
-                  {/* Unit / Place */}
+                  {/* Ward & Place */}
                   <div>
                     <label
                       htmlFor="unit"
                       className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
                     >
-                      യൂണിറ്റ് / സ്ഥലം <span className="text-rose-600">*</span>
+                      വാർഡ് & സ്ഥലം <span className="text-rose-600">*</span>
                     </label>
-                    <input
+                    <select
                       id="unit"
                       name="unit"
-                      type="text"
                       value={form.unit}
                       onChange={handleChange}
-                      placeholder="ഉദാ: വടക്കേക്കാട് യൂണിറ്റ്"
-                      className={`w-full rounded-xl border bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition placeholder:text-[#8A9B96] focus:bg-white focus:ring-2 ${
-                        errors.unit
-                          ? 'border-rose-400 focus:ring-rose-200'
-                          : 'border-[#DDE5E2] focus:border-[#0F4C4C] focus:ring-[#0F4C4C]/15'
-                      }`}
-                    />
+                      className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                    >
+                      {(PANCHAYATH_WARDS[form.zone] || []).map((ward) => (
+                        <option key={ward} value={ward}>
+                          {ward}
+                        </option>
+                      ))}
+                    </select>
                     {errors.unit && (
                       <p className="mt-1.5 text-xs text-rose-600">{errors.unit}</p>
                     )}
