@@ -638,8 +638,24 @@ export default function PublicRegistrationPage() {
                       )}
                     </div>
 
-                    {/* Sex & Age */}
+                    {/* Age (left) & Sex (right) */}
                     <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label htmlFor="age" className="mb-1 block text-xs font-semibold">
+                          {t.age}
+                        </label>
+                        <input
+                          id="age"
+                          name="age"
+                          type="tel"
+                          inputMode="numeric"
+                          value={form.age}
+                          onChange={handleChange}
+                          placeholder={t.agePh}
+                          className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3 py-2.5 text-sm outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                        />
+                      </div>
+
                       <div className="col-span-2">
                         <span className="mb-1 block text-xs font-semibold">
                           {t.sex} <span className="text-rose-600">*</span>
@@ -666,22 +682,6 @@ export default function PublicRegistrationPage() {
                             </label>
                           ))}
                         </div>
-                      </div>
-
-                      <div>
-                        <label htmlFor="age" className="mb-1 block text-xs font-semibold">
-                          {t.age}
-                        </label>
-                        <input
-                          id="age"
-                          name="age"
-                          type="tel"
-                          inputMode="numeric"
-                          value={form.age}
-                          onChange={handleChange}
-                          placeholder={t.agePh}
-                          className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3 py-2.5 text-sm outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
-                        />
                       </div>
                     </div>
 
