@@ -339,14 +339,13 @@ export default function PublicRegistrationPage() {
 
       {/* Single-Screen Program & Countdown View */}
       <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 pb-6 text-center sm:px-8">
-        {/* Artistic Calligraphic Tagline */}
+        {/* Handwritten Calligraphic Tagline */}
         <div className="mb-1 flex items-center gap-3">
           <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#FFD43B]/80 sm:w-12" />
           <span
-            className="text-base font-bold tracking-wide text-[#F6ECD6] drop-shadow sm:text-lg"
+            className="text-xl tracking-wide text-[#FFE066] drop-shadow sm:text-2xl"
             style={{
-              fontFamily: '"Noto Serif Malayalam", Georgia, serif',
-              fontStyle: 'italic',
+              fontFamily: '"Chilanka", "Anek Malayalam", cursive',
             }}
           >
             {t.tagline}
