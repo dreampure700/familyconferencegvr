@@ -40,7 +40,7 @@ import { exportRegistrationsToCsv } from '../utils/exportCsv';
 import RegistrationModal from '../components/RegistrationModal';
 import CampaignContactsView from '../components/CampaignContactsView';
 import OverviewClusterView from '../components/OverviewClusterView';
-import ClusterMappingSettings from '../components/ClusterMappingSettings';
+import SettingsView from '../components/SettingsView';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -559,82 +559,14 @@ export default function AdminDashboardPage() {
               </div>
             )}
 
-            {/* SETTINGS / TRASH & MAPPING TAB */}
+            {/* SETTINGS TAB (3 sub-sections: Trash, Mapping, Campaign Trash) */}
             {activeTab === 'settings' && !isCampaignOnly && (
-              <div className="space-y-6">
-                <ClusterMappingSettings showToast={showToast} />
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                  <div>
-                    <h2 className="font-display text-xl font-semibold text-[#1B2A29]">
-                      Trash
-                    </h2>
-                    <p className="text-sm text-[#526462]">
-                      Deleted registrations are stored here. Restore them anytime or delete permanently.
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
-                    {trashedRegistrations.length} item(s) in Trash
-                  </span>
-                </div>
-
-                {trashedRegistrations.length === 0 ? (
-                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-12 text-center text-sm text-[#526462]">
-                    Trash is empty.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {trashedRegistrations.map((person) => (
-                      <div
-                        key={person.id}
-                        className="flex flex-col justify-between rounded-2xl border border-rose-200 bg-white p-5"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <p className="text-[11px] font-semibold text-rose-700">
-                                {person.registrationId}
-                              </p>
-                              <h3 className="mt-0.5 truncate font-display text-lg font-semibold text-[#1B2A29]">
-                                {person.fullName}
-                              </h3>
-                            </div>
-                            <span className="shrink-0 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
-                              Deleted
-                            </span>
-                          </div>
-                          <div className="mt-2 space-y-1 text-xs text-[#526462]">
-                            <p>+91 {person.phone}</p>
-                            <p>
-                              {person.zone} • {person.unit}
-                            </p>
-                            <p>Deleted: {formatTimestamp(person.deletedAt)}</p>
-                          </div>
-                        </div>
-
-                        <div className="mt-4 flex items-center gap-2 border-t border-[#EEF2EF] pt-3.5">
-                          <button
-                            type="button"
-                            onClick={() => handleRestore(person.id)}
-                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
-                          >
-                            <RotateCcw className="h-3.5 w-3.5" />
-                            Restore
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handlePermanentDelete(person.id, person.fullName)}
-                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Delete
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <SettingsView
+                trashedRegistrations={trashedRegistrations}
+                onRestoreRegistration={handleRestore}
+                onPermanentDeleteRegistration={handlePermanentDelete}
+                showToast={showToast}
+              />
             )}
 
             {/* CALL & WHATSAPP CAMPAIGN TAB */}
