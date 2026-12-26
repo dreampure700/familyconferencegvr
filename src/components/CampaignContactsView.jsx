@@ -107,21 +107,21 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
     return filtered.slice(start, start + pageSize);
   }, [filtered, safePage, pageSize]);
 
-  const handleStatusChange = async (id, newStatus) => {
+  const handleMarkAction = async (id, field) => {
     setUpdatingId(id);
     const { error } = await supabase
       .from('campaign_contacts')
-      .update({ call_status: newStatus, updated_at: new Date().toISOString() })
+      .update({ [field]: true, updated_at: new Date().toISOString() })
       .eq('id', id);
     setUpdatingId('');
     if (error) {
-      showToast(error.message || 'Failed to update status');
+      showToast(error.message || 'Failed to update');
       return;
     }
     setContacts((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, call_status: newStatus } : c))
+      prev.map((c) => (c.id === id ? { ...c, [field]: true } : c))
     );
-    showToast(`Status updated to "${newStatus}"`);
+    showToast(field === 'called' ? 'Marked as Called ✓' : 'Marked as WhatsApp Sent ✓');
   };
 
   const handleMoveToTrash = async (id, name) => {
@@ -142,8 +142,8 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
 
   const campaignStats = useMemo(() => {
     const total = filtered.length;
-    const called = filtered.filter((c) => c.call_status === 'Called - Confirmed').length;
-    const waSent = filtered.filter((c) => c.call_status === 'WhatsApp Sent').length;
+    const called = filtered.filter((c) => Boolean(c.called)).length;
+    const waSent = filtered.filter((c) => Boolean(c.whatsapp_sent)).length;
     return {
       total,
       called,
@@ -318,14 +318,14 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                     <p className="text-xs font-medium text-[#1B2A29]">
                       {isCampaignOnly ? '••••••••••' : `+91 ${person.phone}`}
                     </p>
-                    {person.call_status === 'WhatsApp Sent' && (
-                      <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-200">
-                        WhatsApp Sent ✓
-                      </span>
-                    )}
-                    {person.call_status === 'Called - Confirmed' && (
+                    {person.called && (
                       <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
                         Called ✓
+                      </span>
+                    )}
+                    {person.whatsapp_sent && (
+                      <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-200">
+                        WhatsApp Sent ✓
                       </span>
                     )}
                   </div>
@@ -335,7 +335,7 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                   <div className="flex shrink-0 items-center gap-2">
                     <a
                       href={`tel:+91${person.phone}`}
-                      onClick={() => handleStatusChange(person.id, 'Called - Confirmed')}
+                      onClick={() => handleMarkAction(person.id, 'called')}
                       aria-label={`Call ${person.name}`}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F4C4C] text-white transition hover:bg-[#176B6B]"
                     >
@@ -345,7 +345,7 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                       href={`https://wa.me/91${person.phone}?text=${waText}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => handleStatusChange(person.id, 'WhatsApp Sent')}
+                      onClick={() => handleMarkAction(person.id, 'whatsapp_sent')}
                       aria-label={`WhatsApp ${person.name}`}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700"
                     >
