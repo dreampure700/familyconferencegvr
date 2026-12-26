@@ -223,26 +223,6 @@ export default function OverviewClusterView({
           ))}
         </div>
       </div>
-
-      {/* Panchayath -> Unit Mapping Table */}
-      <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5 sm:p-6">
-        <h3 className="font-display text-base font-semibold text-[#1B2A29]">
-          Panchayath → Unit Mapping
-        </h3>
-        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {Object.entries(PANCHAYATH_TO_UNIT).map(([panchayath, unitKey]) => (
-            <div
-              key={panchayath}
-              className="flex items-center justify-between gap-2 rounded-xl border border-[#EEF2EF] bg-[#F8F9F5]/70 px-3 py-2 text-xs"
-            >
-              <span className="truncate text-[#1B2A29]">{panchayath}</span>
-              <span className="shrink-0 rounded-md bg-[#0F4C4C]/10 px-2 py-0.5 font-semibold text-[#0F4C4C]">
-                {unitKey}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

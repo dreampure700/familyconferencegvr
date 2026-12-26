@@ -40,6 +40,7 @@ import { exportRegistrationsToCsv } from '../utils/exportCsv';
 import RegistrationModal from '../components/RegistrationModal';
 import CampaignContactsView from '../components/CampaignContactsView';
 import OverviewClusterView from '../components/OverviewClusterView';
+import ClusterMappingSettings from '../components/ClusterMappingSettings';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -543,13 +544,15 @@ export default function AdminDashboardPage() {
               </div>
             )}
 
-            {/* SETTINGS / TRASH TAB */}
+            {/* SETTINGS / TRASH & MAPPING TAB */}
             {activeTab === 'settings' && !isCampaignOnly && (
               <div className="space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <ClusterMappingSettings showToast={showToast} />
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <div>
                     <h2 className="font-display text-xl font-semibold text-[#1B2A29]">
-                      Settings — Trash
+                      Trash
                     </h2>
                     <p className="text-sm text-[#526462]">
                       Deleted registrations are stored here. Restore them anytime or delete permanently.
