@@ -332,9 +332,20 @@ export default function PublicRegistrationPage() {
 
       {/* Single-Screen Program & Countdown View */}
       <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 pb-6 text-center sm:px-8">
-        <span className="inline-flex items-center rounded-full border border-[#C6922E]/40 bg-[#C6922E]/15 px-3.5 py-1 text-[11px] font-medium text-[#F6ECD6] sm:text-xs">
-          {t.tagline}
-        </span>
+        {/* Artistic Calligraphic Tagline */}
+        <div className="mb-1 flex items-center gap-3">
+          <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#FFD43B]/80 sm:w-12" />
+          <span
+            className="text-base font-bold tracking-wide text-[#F6ECD6] drop-shadow sm:text-lg"
+            style={{
+              fontFamily: '"Noto Serif Malayalam", Georgia, serif',
+              fontStyle: 'italic',
+            }}
+          >
+            {t.tagline}
+          </span>
+          <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#FFD43B]/80 sm:w-12" />
+        </div>
 
         {/* Poster Lockup: Red Family House + Stacked Title */}
         <div className="mt-4 inline-flex flex-col items-start text-left">
