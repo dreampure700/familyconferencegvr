@@ -48,6 +48,8 @@ const COPY = {
     fullName: 'പൂർണ്ണമായ പേര്',
     fullNamePh: 'ഉദാ: മുഹമ്മദ് റഷീദ്',
     sex: 'ലിംഗം (Sex)',
+    age: 'വയസ്സ്',
+    agePh: 'ഉദാ: 32',
     phone: 'മൊബൈൽ നമ്പർ',
     phonePh: '10 അക്ക നമ്പർ',
     sameWa: 'മൊബൈൽ നമ്പർ തന്നെ',
@@ -98,6 +100,8 @@ const COPY = {
     fullName: 'Full name',
     fullNamePh: 'e.g. Muhammad Rashid',
     sex: 'Sex',
+    age: 'Age',
+    agePh: 'e.g. 32',
     phone: 'Mobile number',
     phonePh: '10-digit number',
     sameWa: 'Same as mobile',
@@ -133,6 +137,7 @@ const COPY = {
 const INITIAL_FORM = {
   fullName: '',
   sex: SEX_OPTIONS[0],
+  age: '',
   phone: '',
   sameAsWhatsapp: true,
   whatsapp: '',
@@ -216,6 +221,8 @@ export default function PublicRegistrationPage() {
     const nextValue =
       name === 'phone' || name === 'whatsapp'
         ? value.replace(/\D/g, '').slice(0, 10)
+        : name === 'age'
+        ? value.replace(/\D/g, '').slice(0, 3)
         : value;
     setForm((prev) => ({ ...prev, [name]: nextValue }));
     if (errors[name]) {
@@ -631,32 +638,50 @@ export default function PublicRegistrationPage() {
                       )}
                     </div>
 
-                    {/* Sex */}
-                    <div>
-                      <span className="mb-1 block text-xs font-semibold">
-                        {t.sex} <span className="text-rose-600">*</span>
-                      </span>
-                      <div className="grid grid-cols-2 gap-2">
-                        {SEX_OPTIONS.map((option) => (
-                          <label
-                            key={option}
-                            className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition ${
-                              form.sex === option
-                                ? 'border-[#0F4C4C] bg-[#0F4C4C]/8 text-[#0F4C4C]'
-                                : 'border-[#DDE5E2] bg-[#F8F9F5]/60 text-[#526462]'
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="sex"
-                              value={option}
-                              checked={form.sex === option}
-                              onChange={handleChange}
-                              className="accent-[#0F4C4C]"
-                            />
-                            {option}
-                          </label>
-                        ))}
+                    {/* Sex & Age */}
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="col-span-2">
+                        <span className="mb-1 block text-xs font-semibold">
+                          {t.sex} <span className="text-rose-600">*</span>
+                        </span>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {SEX_OPTIONS.map((option) => (
+                            <label
+                              key={option}
+                              className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-[11px] font-medium transition sm:text-xs ${
+                                form.sex === option
+                                  ? 'border-[#0F4C4C] bg-[#0F4C4C]/8 text-[#0F4C4C]'
+                                  : 'border-[#DDE5E2] bg-[#F8F9F5]/60 text-[#526462]'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="sex"
+                                value={option}
+                                checked={form.sex === option}
+                                onChange={handleChange}
+                                className="accent-[#0F4C4C]"
+                              />
+                              {option.split(' ')[0]}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="age" className="mb-1 block text-xs font-semibold">
+                          {t.age}
+                        </label>
+                        <input
+                          id="age"
+                          name="age"
+                          type="tel"
+                          inputMode="numeric"
+                          value={form.age}
+                          onChange={handleChange}
+                          placeholder={t.agePh}
+                          className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3 py-2.5 text-sm outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                        />
                       </div>
                     </div>
 
