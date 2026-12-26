@@ -1,24 +1,30 @@
 {
-  "name": "The Solution Family Conference 2027",
+  "name": "ദി സൊല്യൂഷൻ — ഫാമിലി കോൺഫറൻസ്",
   "short_name": "GFC 2027",
-  "description": "Wisdom Islamic Organization Guruvayoor Zone — Family Conference Registration",
+  "description": "വിസ്ഡം ഇസ്‌ലാമിക് ഓർഗനൈസേഷൻ ഗുരുവായൂർ — ഫാമിലി കോൺഫറൻസ് രജിസ്ട്രേഷൻ",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F8F9F5",
+  "background_color": "#0F4C4C",
   "theme_color": "#0F4C4C",
   "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
