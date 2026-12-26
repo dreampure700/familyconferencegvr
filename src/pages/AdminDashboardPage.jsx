@@ -1,0 +1,749 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Map,
+  Users,
+  PhoneCall,
+  Download,
+  Search,
+  LogOut,
+  Phone,
+  MessageCircle,
+  CheckCircle2,
+  Clock,
+  Send,
+  AlertCircle,
+  RotateCcw,
+  ExternalLink,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import {
+  EVENT_INFO,
+  ZONES,
+  CALL_STATUSES,
+  STATUS_STYLES,
+  DEFAULT_WHATSAPP_TEMPLATE,
+} from '../constants/eventConfig';
+import {
+  subscribeToRegistrations,
+  updateRegistrationStatus,
+  deleteRegistration,
+  formatTimestamp,
+} from '../lib/registrations';
+import { exportRegistrationsToCsv } from '../utils/exportCsv';
+import RegistrationModal from '../components/RegistrationModal';
+
+const TABS = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'zones', label: 'Zone Report', icon: Map },
+  { id: 'individuals', label: 'Registrations', icon: Users },
+  { id: 'campaign', label: 'Call & WhatsApp', icon: PhoneCall },
+];
+
+function fillTemplate(template, person) {
+  return template
+    .replaceAll('{name}', person?.fullName || '')
+    .replaceAll('{zone}', person?.zone || '');
+}
+
+export default function AdminDashboardPage() {
+  const { user, logout } = useAuth();
+  const [activeTab, setActiveTab] = useState('overview');
+  const [registrations, setRegistrations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  // Shared filters
+  const [zoneFilter, setZoneFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Campaign state
+  const [campaignZone, setCampaignZone] = useState('All');
+  const [campaignStatus, setCampaignStatus] = useState('Pending');
+  const [messageTemplate, setMessageTemplate] = useState(DEFAULT_WHATSAPP_TEMPLATE);
+
+  // Modal & toast
+  const [selectedPerson, setSelectedPerson] = useState(null);
+  const [toast, setToast] = useState('');
+  const [updatingId, setUpdatingId] = useState('');
+
+  useEffect(() => {
+    const unsubscribe = subscribeToRegistrations(
+      (items) => {
+        setRegistrations(items);
+        setLoading(false);
+        setError('');
+      },
+      (err) => {
+        setError(err?.message || 'Unable to load registrations from Firestore.');
+        setLoading(false);
+      }
+    );
+    return unsubscribe;
+  }, []);
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 2600);
+  };
+
+  // Summary metrics
+  const stats = useMemo(() => {
+    const total = registrations.length;
+    const pending = registrations.filter((r) => r.callStatus === 'Pending').length;
+    const confirmed = registrations.filter(
+      (r) => r.callStatus === 'Called - Confirmed'
+    ).length;
+    const whatsappSent = registrations.filter(
+      (r) => r.callStatus === 'WhatsApp Sent'
+    ).length;
+    const notReachable = registrations.filter(
+      (r) => r.callStatus === 'Not Reachable'
+    ).length;
+    const cancelled = registrations.filter((r) => r.callStatus === 'Cancelled').length;
+
+    const zoneCounts = ZONES.map((zone) => {
+      const zoneItems = registrations.filter((r) => r.zone === zone);
+      return {
+        zone,
+        total: zoneItems.length,
+        confirmed: zoneItems.filter((r) => r.callStatus === 'Called - Confirmed').length,
+        pending: zoneItems.filter((r) => r.callStatus === 'Pending').length,
+        percentage: total > 0 ? Math.round((zoneItems.length / total) * 100) : 0,
+      };
+    });
+
+    return { total, pending, confirmed, whatsappSent, notReachable, cancelled, zoneCounts };
+  }, [registrations]);
+
+  // Filtered for Zone Report / Individuals
+  const filteredRegistrations = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return registrations.filter((r) => {
+      const matchZone = zoneFilter === 'All' || r.zone === zoneFilter;
+      const matchStatus = statusFilter === 'All' || r.callStatus === statusFilter;
+      const matchQuery =
+        !q ||
+        r.fullName?.toLowerCase().includes(q) ||
+        r.phone?.includes(q) ||
+        r.registrationId?.toLowerCase().includes(q) ||
+        r.unit?.toLowerCase().includes(q);
+      return matchZone && matchStatus && matchQuery;
+    });
+  }, [registrations, zoneFilter, statusFilter, searchQuery]);
+
+  // Filtered for Campaign tab
+  const campaignList = useMemo(() => {
+    return registrations.filter((r) => {
+      const matchZone = campaignZone === 'All' || r.zone === campaignZone;
+      const matchStatus = campaignStatus === 'All' || r.callStatus === campaignStatus;
+      return matchZone && matchStatus;
+    });
+  }, [registrations, campaignZone, campaignStatus]);
+
+  const handleQuickStatusChange = async (docId, newStatus) => {
+    setUpdatingId(docId);
+    try {
+      await updateRegistrationStatus(docId, newStatus);
+      showToast(`Status updated to "${newStatus}"`);
+    } catch (err) {
+      showToast(err?.message || 'Failed to update status');
+    } finally {
+      setUpdatingId('');
+    }
+  };
+
+  const handleModalSave = async (docId, newStatus, remarks) => {
+    await updateRegistrationStatus(docId, newStatus, remarks);
+    showToast('Registration updated');
+  };
+
+  const handleDelete = async (docId) => {
+    await deleteRegistration(docId);
+    showToast('Registration deleted');
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F8F9F5] text-[#1B2A29]">
+      {/* Top Header */}
+      <header className="sticky top-0 z-30 border-b border-[#DDE5E2] bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F4C4C] text-sm font-semibold text-[#F6ECD6]">
+              G
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-base font-semibold text-[#1B2A29] sm:text-lg">
+                {EVENT_INFO.title}
+              </h1>
+              <p className="truncate text-xs text-[#526462]">
+                Admin Dashboard • {user?.email}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="hidden items-center gap-1.5 rounded-xl border border-[#DDE5E2] px-3 py-2 text-xs font-medium text-[#526462] transition hover:border-[#0F4C4C]/40 hover:text-[#0F4C4C] sm:inline-flex"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Public page
+            </Link>
+            <button
+              type="button"
+              onClick={logout}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#DDE5E2] px-3 py-2 text-xs font-medium text-[#1B2A29] transition hover:bg-[#F8F9F5]"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign out
+            </button>
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="mx-auto max-w-7xl overflow-x-auto px-4 sm:px-6">
+          <nav className="flex gap-1" aria-label="Dashboard sections">
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-medium transition ${
+                    isActive
+                      ? 'border-[#0F4C4C] text-[#0F4C4C]'
+                      : 'border-transparent text-[#526462] hover:text-[#1B2A29]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {tab.label}
+                  {tab.id === 'campaign' && stats.pending > 0 && (
+                    <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                      {stats.pending}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        {error && (
+          <div
+            role="alert"
+            className="mb-6 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          >
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+            <div>
+              <p className="font-semibold">Firestore connection issue</p>
+              <p className="mt-0.5">{error}</p>
+            </div>
+          </div>
+        )}
+
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-24 text-[#526462]">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#DDE5E2] border-t-[#0F4C4C]" />
+            <p className="mt-3 text-sm">Loading registrations…</p>
+          </div>
+        ) : (
+          <>
+            {/* OVERVIEW TAB */}
+            {activeTab === 'overview' && (
+              <div className="space-y-6">
+                {/* Summary Cards */}
+                <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-medium text-[#526462]">Total Registrations</p>
+                      <Users className="h-4 w-4 text-[#0F4C4C]" />
+                    </div>
+                    <p className="mt-2 font-display text-3xl font-semibold text-[#1B2A29]">
+                      {stats.total}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-medium text-[#526462]">Pending Calls</p>
+                      <Clock className="h-4 w-4 text-amber-600" />
+                    </div>
+                    <p className="mt-2 font-display text-3xl font-semibold text-amber-700">
+                      {stats.pending}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-medium text-[#526462]">Confirmed</p>
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    </div>
+                    <p className="mt-2 font-display text-3xl font-semibold text-emerald-700">
+                      {stats.confirmed}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-medium text-[#526462]">WhatsApp Sent</p>
+                      <Send className="h-4 w-4 text-sky-600" />
+                    </div>
+                    <p className="mt-2 font-display text-3xl font-semibold text-sky-700">
+                      {stats.whatsappSent}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Zone Breakdown */}
+                <div className="rounded-2xl border border-[#DDE5E2] bg-white p-6">
+                  <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display text-lg font-semibold text-[#1B2A29]">
+                        Zone-wise breakdown
+                      </h2>
+                      <p className="text-xs text-[#526462]">
+                        Share of total registrations across all zones
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => exportRegistrationsToCsv(registrations, 'all-registrations')}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Export CSV
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    {stats.zoneCounts.map((item) => (
+                      <div key={item.zone}>
+                        <div className="mb-1.5 flex items-center justify-between text-sm">
+                          <span className="font-medium text-[#1B2A29]">{item.zone}</span>
+                          <span className="text-xs text-[#526462]">
+                            <strong className="text-[#1B2A29]">{item.total}</strong> total •{' '}
+                            {item.confirmed} confirmed • {item.pending} pending
+                          </span>
+                        </div>
+                        <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EEF2EF]">
+                          <div
+                            className="h-full rounded-full bg-[#0F4C4C] transition-all duration-500"
+                            style={{ width: `${item.percentage}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ZONE REPORT TAB */}
+            {activeTab === 'zones' && (
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-xl font-semibold text-[#1B2A29]">
+                      Zone-wise report
+                    </h2>
+                    <p className="text-sm text-[#526462]">
+                      Filter registrations by zone and export reports to CSV/Excel.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={zoneFilter}
+                      onChange={(e) => setZoneFilter(e.target.value)}
+                      className="rounded-xl border border-[#DDE5E2] bg-white px-3.5 py-2 text-sm font-medium outline-none focus:border-[#0F4C4C]"
+                    >
+                      <option value="All">All Zones</option>
+                      {ZONES.map((z) => (
+                        <option key={z} value={z}>
+                          {z}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        exportRegistrationsToCsv(
+                          filteredRegistrations,
+                          zoneFilter === 'All'
+                            ? 'all-zones-report'
+                            : `${zoneFilter.toLowerCase()}-zone-report`
+                        )
+                      }
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0F4C4C] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#176B6B]"
+                    >
+                      <Download className="h-4 w-4" />
+                      Export CSV
+                    </button>
+                  </div>
+                </div>
+
+                {/* Mini summary for selected zone */}
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-4">
+                    <p className="text-xs text-[#526462]">Showing</p>
+                    <p className="mt-1 font-display text-2xl font-semibold">
+                      {filteredRegistrations.length}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-4">
+                    <p className="text-xs text-[#526462]">Pending</p>
+                    <p className="mt-1 font-display text-2xl font-semibold text-amber-700">
+                      {filteredRegistrations.filter((r) => r.callStatus === 'Pending').length}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-[#DDE5E2] bg-white p-4">
+                    <p className="text-xs text-[#526462]">Confirmed</p>
+                    <p className="mt-1 font-display text-2xl font-semibold text-emerald-700">
+                      {
+                        filteredRegistrations.filter(
+                          (r) => r.callStatus === 'Called - Confirmed'
+                        ).length
+                      }
+                    </p>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-2xl border border-[#DDE5E2] bg-white">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead className="border-b border-[#DDE5E2] bg-[#F8F9F5] text-xs font-semibold text-[#526462]">
+                        <tr>
+                          <th className="px-4 py-3">Reg ID</th>
+                          <th className="px-4 py-3">Name</th>
+                          <th className="px-4 py-3">Mobile</th>
+                          <th className="px-4 py-3">Zone</th>
+                          <th className="px-4 py-3">Unit</th>
+                          <th className="px-4 py-3">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EEF2EF]">
+                        {filteredRegistrations.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="px-4 py-10 text-center text-[#526462]">
+                              No registrations found for this zone.
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredRegistrations.map((person) => (
+                            <tr
+                              key={person.id}
+                              onClick={() => setSelectedPerson(person)}
+                              className="cursor-pointer transition hover:bg-[#F8F9F5]"
+                            >
+                              <td className="whitespace-nowrap px-4 py-3 font-medium text-[#0F4C4C]">
+                                {person.registrationId}
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 font-medium text-[#1B2A29]">
+                                {person.fullName}
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 text-[#526462]">
+                                +91 {person.phone}
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 text-[#526462]">
+                                {person.zone}
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 text-[#526462]">
+                                {person.unit}
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3">
+                                <span
+                                  className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
+                                    STATUS_STYLES[person.callStatus] || STATUS_STYLES.Pending
+                                  }`}
+                                >
+                                  {person.callStatus}
+                                </span>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* INDIVIDUALS TAB */}
+            {activeTab === 'individuals' && (
+              <div className="space-y-5">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="relative flex-1 max-w-md">
+                    <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8A9B96]" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search name, phone, unit, or Reg ID…"
+                      className="w-full rounded-xl border border-[#DDE5E2] bg-white py-2.5 pr-4 pl-10 text-sm outline-none focus:border-[#0F4C4C] focus:ring-2 focus:ring-[#0F4C4C]/15"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={zoneFilter}
+                      onChange={(e) => setZoneFilter(e.target.value)}
+                      className="rounded-xl border border-[#DDE5E2] bg-white px-3 py-2 text-sm outline-none focus:border-[#0F4C4C]"
+                    >
+                      <option value="All">All Zones</option>
+                      {ZONES.map((z) => (
+                        <option key={z} value={z}>
+                          {z}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      className="rounded-xl border border-[#DDE5E2] bg-white px-3 py-2 text-sm outline-none focus:border-[#0F4C4C]"
+                    >
+                      <option value="All">All Statuses</option>
+                      {CALL_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-2xl border border-[#DDE5E2] bg-white">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead className="border-b border-[#DDE5E2] bg-[#F8F9F5] text-xs font-semibold text-[#526462]">
+                        <tr>
+                          <th className="px-4 py-3">Reg ID</th>
+                          <th className="px-4 py-3">Name</th>
+                          <th className="px-4 py-3">Category</th>
+                          <th className="px-4 py-3">Zone / Unit</th>
+                          <th className="px-4 py-3">Status</th>
+                          <th className="px-4 py-3">Registered</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EEF2EF]">
+                        {filteredRegistrations.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="px-4 py-10 text-center text-[#526462]">
+                              No matching registrations found.
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredRegistrations.map((person) => (
+                            <tr
+                              key={person.id}
+                              onClick={() => setSelectedPerson(person)}
+                              className="cursor-pointer transition hover:bg-[#F8F9F5]"
+                            >
+                              <td className="whitespace-nowrap px-4 py-3 font-medium text-[#0F4C4C]">
+                                {person.registrationId}
+                              </td>
+                              <td className="px-4 py-3">
+                                <p className="font-medium text-[#1B2A29]">{person.fullName}</p>
+                                <p className="text-xs text-[#526462]">+91 {person.phone}</p>
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 text-[#526462]">
+                                {person.category}
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3">
+                                <p className="text-[#1B2A29]">{person.zone}</p>
+                                <p className="text-xs text-[#526462]">{person.unit}</p>
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3">
+                                <span
+                                  className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
+                                    STATUS_STYLES[person.callStatus] || STATUS_STYLES.Pending
+                                  }`}
+                                >
+                                  {person.callStatus}
+                                </span>
+                              </td>
+                              <td className="whitespace-nowrap px-4 py-3 text-xs text-[#526462]">
+                                {formatTimestamp(person.createdAt)}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* CALL & WHATSAPP CAMPAIGN TAB */}
+            {activeTab === 'campaign' && (
+              <div className="space-y-6">
+                {/* Template Editor */}
+                <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5 sm:p-6">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="font-display text-lg font-semibold text-[#1B2A29]">
+                        WhatsApp message template
+                      </h2>
+                      <p className="text-xs text-[#526462]">
+                        Use <code className="rounded bg-[#EEF2EF] px-1.5 py-0.5">{'{name}'}</code>{' '}
+                        and <code className="rounded bg-[#EEF2EF] px-1.5 py-0.5">{'{zone}'}</code>{' '}
+                        to personalize every message automatically.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setMessageTemplate(DEFAULT_WHATSAPP_TEMPLATE)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#DDE5E2] px-3 py-1.5 text-xs font-medium text-[#526462] transition hover:bg-[#F8F9F5]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Reset default
+                    </button>
+                  </div>
+
+                  <textarea
+                    rows={5}
+                    value={messageTemplate}
+                    onChange={(e) => setMessageTemplate(e.target.value)}
+                    className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 p-3.5 text-sm leading-relaxed text-[#1B2A29] outline-none transition focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                  />
+                </div>
+
+                {/* Campaign Filters */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-[#1B2A29]">
+                    Showing <strong>{campaignList.length}</strong> contacts
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={campaignZone}
+                      onChange={(e) => setCampaignZone(e.target.value)}
+                      className="rounded-xl border border-[#DDE5E2] bg-white px-3.5 py-2 text-sm outline-none focus:border-[#0F4C4C]"
+                    >
+                      <option value="All">All Zones</option>
+                      {ZONES.map((z) => (
+                        <option key={z} value={z}>
+                          {z}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={campaignStatus}
+                      onChange={(e) => setCampaignStatus(e.target.value)}
+                      className="rounded-xl border border-[#DDE5E2] bg-white px-3.5 py-2 text-sm outline-none focus:border-[#0F4C4C]"
+                    >
+                      <option value="All">All Statuses</option>
+                      {CALL_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Campaign Rows */}
+                <div className="space-y-3">
+                  {campaignList.length === 0 ? (
+                    <div className="rounded-2xl border border-[#DDE5E2] bg-white p-10 text-center text-sm text-[#526462]">
+                      No contacts match these filters. You are all caught up!
+                    </div>
+                  ) : (
+                    campaignList.map((person) => {
+                      const waText = encodeURIComponent(fillTemplate(messageTemplate, person));
+                      return (
+                        <div
+                          key={person.id}
+                          className="flex flex-col gap-4 rounded-2xl border border-[#DDE5E2] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                        >
+                          <div
+                            onClick={() => setSelectedPerson(person)}
+                            className="min-w-0 cursor-pointer"
+                          >
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-semibold text-[#1B2A29]">{person.fullName}</h3>
+                              <span className="rounded-md bg-[#EEF2EF] px-2 py-0.5 text-[11px] font-medium text-[#0F4C4C]">
+                                {person.zone}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-xs text-[#526462]">
+                              +91 {person.phone} • {person.unit} • {person.registrationId}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            <a
+                              href={`tel:+91${person.phone}`}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                              Call
+                            </a>
+                            <a
+                              href={`https://wa.me/91${person.phone}?text=${waText}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                              WhatsApp
+                            </a>
+                            <select
+                              aria-label={`Update status for ${person.fullName}`}
+                              value={person.callStatus || 'Pending'}
+                              disabled={updatingId === person.id}
+                              onChange={(e) =>
+                                handleQuickStatusChange(person.id, e.target.value)
+                              }
+                              className={`rounded-xl border border-[#DDE5E2] px-3 py-2 text-xs font-semibold outline-none focus:border-[#0F4C4C] disabled:opacity-60 ${
+                                STATUS_STYLES[person.callStatus] || STATUS_STYLES.Pending
+                              }`}
+                            >
+                              {CALL_STATUSES.map((s) => (
+                                <option key={s} value={s} className="bg-white text-[#1B2A29]">
+                                  {s}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </main>
+
+      {/* Details & Remarks Modal */}
+      <RegistrationModal
+        registration={selectedPerson}
+        whatsappMessage={
+          selectedPerson ? fillTemplate(messageTemplate, selectedPerson) : ''
+        }
+        onClose={() => setSelectedPerson(null)}
+        onSave={handleModalSave}
+        onDelete={handleDelete}
+      />
+
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          role="status"
+          className="fixed right-5 bottom-5 z-50 rounded-xl bg-[#1B2A29] px-4 py-2.5 text-xs font-medium text-white shadow-lg"
+        >
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

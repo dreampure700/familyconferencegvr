@@ -1,0 +1,140 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: registrations
+// Document ID: {regId}
+// Fields:
+//   - registrationId: string (required, immutable, 1..64 chars) - Unique registration identifier
+//   - fullName: string (required, immutable, 1..120 chars) - Registrant full name (PII)
+//   - phone: string (required, immutable, matches ^[0-9]{10}$) - 10-digit phone number (PII)
+//   - category: string (required, immutable, 1..100 chars) - Registration category
+//   - zone: string (required, immutable, 1..100 chars) - Zone name
+//   - unit: string (required, immutable, 1..100 chars) - Unit name
+//   - callStatus: string (required, 'Pending' on create, enum on update) - Follow-up call status
+//   - notes: string (optional, immutable, 0..1000 chars) - Registrant notes
+//   - remarks: string (optional, mutable by admin, 0..1000 chars) - Admin remarks
+//   - createdAt: timestamp (optional, immutable) - Creation timestamp / server timestamp
+//   - updatedAt: timestamp (optional, mutable by admin) - Last update timestamp / server timestamp
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated (Admin users)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string type and length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional string field (if present, must be string within bounds)
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate optional timestamp field (if present, must be timestamp)
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    // Validate 10-digit phone number string
+    function isValidPhone(phone) {
+      return phone is string && phone.matches('^[0-9]{10}$');
+    }
+
+    // Validate allowed callStatus enum values
+    function isValidCallStatus(status) {
+      return status in [
+        'Pending',
+        'Called - Confirmed',
+        'WhatsApp Sent',
+        'Not Reachable',
+        'Cancelled'
+      ];
+    }
+
+    // Domain validator for registration documents (used on BOTH create and update)
+    function isValidRegistration(data) {
+      return hasRequiredFields([
+               'registrationId',
+               'fullName',
+               'phone',
+               'category',
+               'zone',
+               'unit',
+               'callStatus'
+             ]) &&
+             hasOnlyAllowedFields([
+               'registrationId',
+               'fullName',
+               'phone',
+               'category',
+               'zone',
+               'unit',
+               'callStatus',
+               'notes',
+               'remarks',
+               'createdAt',
+               'updatedAt'
+             ]) &&
+             isValidString(data.registrationId, 1, 64) &&
+             isValidString(data.fullName, 1, 120) &&
+             isValidPhone(data.phone) &&
+             isValidString(data.category, 1, 100) &&
+             isValidString(data.zone, 1, 100) &&
+             isValidString(data.unit, 1, 100) &&
+             isValidCallStatus(data.callStatus) &&
+             isValidOptionalString(data, 'notes', 0, 1000) &&
+             isValidOptionalString(data, 'remarks', 0, 1000) &&
+             isValidOptionalTimestamp(data, 'createdAt') &&
+             isValidOptionalTimestamp(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /registrations/{regId} {
+      // Only authenticated Admin users can read or delete registrations
+      allow read, delete: if isAuthenticated();
+
+      // Public visitors can ONLY create a valid new registration with callStatus == 'Pending'
+      allow create: if isValidRegistration(request.resource.data) &&
+                       request.resource.data.callStatus == 'Pending';
+
+      // Only authenticated Admin users can update, restricted to callStatus, remarks, and updatedAt
+      allow update: if isAuthenticated() &&
+                       isValidRegistration(request.resource.data) &&
+                       request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['callStatus', 'remarks', 'updatedAt']);
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

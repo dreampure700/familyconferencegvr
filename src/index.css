@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anek Malayalam", system-ui, sans-serif;
+  --font-sans: "Anek Malayalam", system-ui, -apple-system, sans-serif;
+
+  --color-canvas: #F8F9F5;
+  --color-surface: #FFFFFF;
+  --color-teal-deep: #0F4C4C;
+  --color-teal-coastal: #176B6B;
+  --color-gold-brass: #C6922E;
+  --color-gold-soft: #F6ECD6;
+  --color-ink: #1B2A29;
+  --color-muted: #526462;
+  --color-hairline: #DDE5E2;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+.animate-float-slower {
+  animation: float-slow 10s ease-in-out infinite reverse;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C4D0CC;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9FB0AA;
+}

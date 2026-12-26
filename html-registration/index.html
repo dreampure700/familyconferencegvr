@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guruvayoor Zone Family Conference 2026 — Registration</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="accent accent-1" aria-hidden="true"></div>
+      <div class="accent accent-2" aria-hidden="true"></div>
+
+      <nav class="nav container">
+        <div class="brand">
+          <span class="brand-mark">G</span>
+          <span class="brand-text">Guruvayoor Zone</span>
+        </div>
+        <a href="#register" class="nav-cta">Register</a>
+      </nav>
+
+      <div class="hero-content container">
+        <span class="badge">Annual Gathering 2026</span>
+        <h1 class="hero-title">Guruvayoor Zone Family Conference</h1>
+        <p class="hero-subtitle">
+          A day of fellowship, reflection, and shared purpose for every family across the zone.
+        </p>
+
+        <div class="event-meta">
+          <div class="meta-item">
+            <span class="meta-label">Date</span>
+            <span class="meta-value">Sunday, 18 January 2026</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Time</span>
+            <span class="meta-value">9:00 AM – 4:30 PM</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Venue</span>
+            <span class="meta-value">Guruvayoor Town Hall Auditorium</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#register" class="btn btn-gold">Register now</a>
+          <span class="venue-note">Near East Nada, Guruvayoor, Thrissur, Kerala</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="highlights container">
+        <h2 class="section-title">What to expect</h2>
+        <p class="section-subtitle">
+          Thoughtfully planned sessions and warm hospitality for families across every unit.
+        </p>
+
+        <div class="highlights-grid">
+          <article class="card">
+            <h3>Sessions for every generation</h3>
+            <p>
+              Interactive dialogues designed for parents, young adults, and elders to reflect
+              together.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Community fellowship</h3>
+            <p>
+              Connect with families from all eight units across Guruvayoor Zone in one welcoming
+              hall.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Shared meals and hospitality</h3>
+            <p>
+              Morning refreshments and traditional community lunch arranged for all registered
+              attendees.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="register" class="register-section">
+        <div class="container form-wrap">
+          <div class="form-header">
+            <h2 class="section-title">Reserve your seats</h2>
+            <p class="section-subtitle">
+              Takes less than a minute. You will receive a Registration ID immediately after
+              submitting.
+            </p>
+          </div>
+
+          <form id="registration-form" class="reg-form" novalidate>
+            <div id="form-alert" class="alert" role="alert" hidden></div>
+
+            <div class="field-grid">
+              <div class="field field-full">
+                <label for="fullName">Full name <span class="req">*</span></label>
+                <input
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  placeholder="e.g. Muhammad Rashid"
+                  autocomplete="name"
+                  required
+                />
+                <span class="error" data-error-for="fullName"></span>
+              </div>
+
+              <div class="field">
+                <label for="phone">Mobile / WhatsApp number <span class="req">*</span></label>
+                <div class="phone-group">
+                  <span class="phone-prefix">+91</span>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="10-digit number"
+                    autocomplete="tel-national"
+                    required
+                  />
+                </div>
+                <span class="error" data-error-for="phone"></span>
+              </div>
+
+              <div class="field">
+                <label for="category">Gender / Category <span class="req">*</span></label>
+                <select id="category" name="category">
+                  <option value="Family (Couple)">Family (Couple)</option>
+                  <option value="Adult – Male">Adult – Male</option>
+                  <option value="Adult – Female">Adult – Female</option>
+                  <option value="Youth (18–25)">Youth (18–25)</option>
+                  <option value="Student">Student</option>
+                  <option value="Senior Citizen">Senior Citizen</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="zone">Zone <span class="req">*</span></label>
+                <select id="zone" name="zone">
+                  <option value="Guruvayoor">Guruvayoor</option>
+                  <option value="Chavakkad">Chavakkad</option>
+                  <option value="Kunnamkulam">Kunnamkulam</option>
+                  <option value="Punnayurkulam">Punnayurkulam</option>
+                  <option value="Orumanayur">Orumanayur</option>
+                  <option value="Pavaratty">Pavaratty</option>
+                  <option value="Mullassery">Mullassery</option>
+                  <option value="Kadavallur">Kadavallur</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="unit">Unit / Place <span class="req">*</span></label>
+                <input
+                  id="unit"
+                  name="unit"
+                  type="text"
+                  placeholder="e.g. East Nada Unit"
+                  required
+                />
+                <span class="error" data-error-for="unit"></span>
+              </div>
+
+              <div class="field field-full">
+                <label for="notes">Notes <span class="optional">(optional)</span></label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  rows="3"
+                  placeholder="Any accessibility requirements, number of children attending, or questions"
+                ></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Complete registration</button>
+          </form>
+
+          <div id="confirmation-card" class="confirmation" hidden>
+            <div class="confirmation-header">
+              <div class="check-circle" aria-hidden="true">✓</div>
+              <h3>Registration confirmed</h3>
+              <p id="confirm-greeting">Thank you for registering.</p>
+            </div>
+            <div class="confirmation-body">
+              <div class="reg-id-box">
+                <div>
+                  <span class="meta-label-dark">Registration ID</span>
+                  <div id="confirm-id" class="reg-id">GFC26-0000</div>
+                </div>
+                <button type="button" id="copy-id-btn" class="btn btn-outline">Copy ID</button>
+              </div>
+
+              <dl class="summary-grid">
+                <div>
+                  <dt>Mobile / WhatsApp</dt>
+                  <dd id="confirm-phone"></dd>
+                </div>
+                <div>
+                  <dt>Category</dt>
+                  <dd id="confirm-category"></dd>
+                </div>
+                <div>
+                  <dt>Zone</dt>
+                  <dd id="confirm-zone"></dd>
+                </div>
+                <div>
+                  <dt>Unit / Place</dt>
+                  <dd id="confirm-unit"></dd>
+                </div>
+              </dl>
+
+              <p class="confirm-note">
+                Save a screenshot of this card. Our volunteer team will confirm your seat shortly
+                via call or WhatsApp.
+              </p>
+
+              <div class="confirm-actions">
+                <button type="button" id="new-reg-btn" class="btn btn-outline">
+                  Register another person
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <p>© 2026 Guruvayoor Zone Family Conference. All rights reserved.</p>
+        <p id="saved-count" class="saved-count"></p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
