@@ -73,6 +73,7 @@ const INITIAL_FORM = {
   category: DESIGNATIONS[0],
   zone: ZONES[0],
   unit: PANCHAYATH_WARDS[ZONES[0]][0],
+  place: '',
   notes: '',
 };
 
@@ -675,6 +676,26 @@ export default function PublicRegistrationPage() {
                     {errors.unit && (
                       <p className="mt-1.5 text-xs text-rose-600">{errors.unit}</p>
                     )}
+                  </div>
+
+                  {/* Type Place (optional) */}
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="place"
+                      className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
+                    >
+                      സ്ഥലം / ലാൻഡ്‌മാർക്ക് (Place){' '}
+                      <span className="font-normal text-[#526462]">(നിർബന്ധമില്ല)</span>
+                    </label>
+                    <input
+                      id="place"
+                      name="place"
+                      type="text"
+                      value={form.place}
+                      onChange={handleChange}
+                      placeholder="ഉദാ: നാലാം കല്ല്, ജുമാ മസ്ജിദ് റോഡ്"
+                      className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition placeholder:text-[#8A9B96] focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
+                    />
                   </div>
 
                   {/* Notes */}
