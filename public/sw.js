@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gzfc-pwa-v21';
+const CACHE_NAME = 'gzfc-pwa-v22';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

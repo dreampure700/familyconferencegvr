@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Users, CalendarCheck, History, Target, Pencil, Check, X } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { DESIGNATIONS } from '../constants/eventConfig';
 
 export const UNIT_CLUSTERS = [
   { key: 'VADAKKEKAD', label: 'വടക്കേക്കാട് (Vadakkekkad)' },
@@ -112,7 +113,16 @@ export default function OverviewClusterView({
       return { ...u, count, target, pct };
     });
 
-    return { total, todayCount, yesterdayCount, totalTarget, unitRows };
+    const designationRows = DESIGNATIONS.map((label) => {
+      const count = registrations.filter((r) => r.category === label).length;
+      return {
+        label,
+        count,
+        pct: total > 0 ? Math.round((count / total) * 100) : 0,
+      };
+    });
+
+    return { total, todayCount, yesterdayCount, totalTarget, unitRows, designationRows };
   }, [registrations, targets, wardMap]);
 
   const handleSaveTarget = async (unitKey) => {
@@ -248,6 +258,39 @@ export default function OverviewClusterView({
                   className="h-full rounded-full bg-[#0F4C4C] transition-all duration-500"
                   style={{ width: `${Math.min(100, u.pct)}%` }}
                 />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Designation / Wing Breakdown Report */}
+      <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5 sm:p-6">
+        <div className="mb-4">
+          <h2 className="font-display text-lg font-semibold text-[#1B2A29]">
+            Designation Report
+          </h2>
+          <p className="text-xs text-[#526462]">
+            Wisdom, Youth, Students, Womens, Girls & Not a Member
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {stats.designationRows.map((row) => (
+            <div
+              key={row.label}
+              className="rounded-xl border border-[#EEF2EF] bg-[#F8F9F5] p-3.5"
+            >
+              <p className="truncate text-[11px] font-medium text-[#526462]">
+                {row.label}
+              </p>
+              <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                <p className="font-display text-2xl font-bold text-[#0F4C4C]">
+                  {row.count}
+                </p>
+                <span className="text-[11px] font-semibold text-[#526462]">
+                  {row.pct}%
+                </span>
               </div>
             </div>
           ))}
