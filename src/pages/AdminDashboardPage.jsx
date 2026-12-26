@@ -535,6 +535,21 @@ export default function AdminDashboardPage() {
                               <MessageCircle className="h-3.5 w-3.5" />
                               WhatsApp
                             </a>
+                            {isSuperAdmin && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (window.confirm(`Move ${person.fullName} to Trash?`)) {
+                                    handleDelete(person.id);
+                                  }
+                                }}
+                                aria-label={`Delete ${person.fullName}`}
+                                title="Move to Trash"
+                                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-100"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                           </div>
                         </div>
                       );

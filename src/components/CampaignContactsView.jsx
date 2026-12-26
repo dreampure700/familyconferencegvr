@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Phone, MessageCircle, Search } from 'lucide-react';
+import { Phone, MessageCircle, Search, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import {
   CALL_STATUSES,
@@ -87,6 +87,7 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return contacts.filter((c) => {
+      if (c.deleted_at) return false;
       const matchWing = wingFilter === 'All' || c.wing === wingFilter;
       const matchUnit = unitFilter === 'All' || c.unit === unitFilter;
       const matchStatus = statusFilter === 'All' || c.call_status === statusFilter;
@@ -121,6 +122,22 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
       prev.map((c) => (c.id === id ? { ...c, call_status: newStatus } : c))
     );
     showToast(`Status updated to "${newStatus}"`);
+  };
+
+  const handleMoveToTrash = async (id, name) => {
+    if (!window.confirm(`Move ${name} to Trash?`)) return;
+    const { error } = await supabase
+      .from('campaign_contacts')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', id);
+    if (error) {
+      showToast(error.message || 'Failed to delete');
+      return;
+    }
+    setContacts((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, deleted_at: new Date().toISOString() } : c))
+    );
+    showToast('Moved to Trash');
   };
 
   if (loading) {
@@ -293,6 +310,15 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                     >
                       <MessageCircle className="h-4 w-4" />
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => handleMoveToTrash(person.id, person.name)}
+                      aria-label={`Move ${person.name} to Trash`}
+                      title="Move to Trash"
+                      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 transition hover:bg-rose-100"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </div>
                 )}
               </div>
