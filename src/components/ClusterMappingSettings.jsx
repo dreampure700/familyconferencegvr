@@ -9,6 +9,7 @@ export default function ClusterMappingSettings({ showToast }) {
   const [mappings, setMappings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterPanchayath, setFilterPanchayath] = useState('All');
+  const [filterUnit, setFilterUnit] = useState('All');
   const [newPanchayath, setNewPanchayath] = useState('');
   const [newWard, setNewWard] = useState('');
   const [newUnit, setNewUnit] = useState('VADAKKEKAD');
@@ -34,9 +35,14 @@ export default function ClusterMappingSettings({ showToast }) {
   }, [mappings]);
 
   const visibleMappings = useMemo(() => {
-    if (filterPanchayath === 'All') return mappings;
-    return mappings.filter((m) => m.panchayath === filterPanchayath);
-  }, [mappings, filterPanchayath]);
+    if (filterPanchayath !== 'All') {
+      return mappings.filter((m) => m.panchayath === filterPanchayath);
+    }
+    if (filterUnit !== 'All') {
+      return mappings.filter((m) => m.unit_cluster === filterUnit);
+    }
+    return mappings;
+  }, [mappings, filterPanchayath, filterUnit]);
 
   const handleUnitChange = async (id, unitCluster) => {
     const { error } = await supabase
@@ -96,28 +102,62 @@ export default function ClusterMappingSettings({ showToast }) {
 
   return (
     <div className="rounded-2xl border border-[#DDE5E2] bg-white p-4 sm:p-6">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-4 flex flex-col gap-3">
         <div>
           <h3 className="font-display text-lg font-semibold text-[#1B2A29]">
             Panchayath & Ward → Unit Mapping
           </h3>
           <p className="text-xs text-[#526462]">
-            Select a panchayath to view and edit its wards and assigned unit.
+            Filter by either Panchayath or Unit (one at a time).
           </p>
         </div>
 
-        <select
-          value={filterPanchayath}
-          onChange={(e) => setFilterPanchayath(e.target.value)}
-          className="rounded-xl border border-[#DDE5E2] bg-[#F8F9F5] px-3 py-2 text-xs font-semibold text-[#0F4C4C] outline-none focus:border-[#0F4C4C]"
-        >
-          <option value="All">All Panchayaths</option>
-          {panchayathOptions.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={filterPanchayath}
+            onChange={(e) => {
+              setFilterPanchayath(e.target.value);
+              setFilterUnit('All');
+            }}
+            className="flex-1 min-w-[160px] rounded-xl border border-[#DDE5E2] bg-[#F8F9F5] px-3 py-2 text-xs font-semibold text-[#0F4C4C] outline-none focus:border-[#0F4C4C]"
+          >
+            <option value="All">All Panchayaths</option>
+            {panchayathOptions.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={filterUnit}
+            onChange={(e) => {
+              setFilterUnit(e.target.value);
+              setFilterPanchayath('All');
+            }}
+            className="flex-1 min-w-[140px] rounded-xl border border-[#DDE5E2] bg-[#F8F9F5] px-3 py-2 text-xs font-semibold text-[#0F4C4C] outline-none focus:border-[#0F4C4C]"
+          >
+            <option value="All">All Units</option>
+            {UNITS.map((u) => (
+              <option key={u} value={u}>
+                {u}
+              </option>
+            ))}
+          </select>
+
+          {(filterPanchayath !== 'All' || filterUnit !== 'All') && (
+            <button
+              type="button"
+              onClick={() => {
+                setFilterPanchayath('All');
+                setFilterUnit('All');
+              }}
+              className="cursor-pointer rounded-xl border border-[#DDE5E2] bg-white px-3 py-2 text-xs font-semibold text-[#526462] transition hover:bg-[#F8F9F5] hover:text-[#1B2A29]"
+            >
+              Clear
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Add Panchayath / Ward Form */}
