@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { ZONES } from '../constants/eventConfig';
 
 const UNITS = ['VADAKKEKAD', 'PUNNAYOORKULAM', 'KOCHANNOOR', 'PILLAKKAD'];
 
@@ -16,8 +17,8 @@ export default function ClusterMappingSettings({ showToast }) {
     const { data } = await supabase
       .from('cluster_mappings')
       .select('*')
-      .order('unit_cluster', { ascending: true })
-      .order('panchayath', { ascending: true });
+      .order('panchayath', { ascending: true })
+      .order('ward', { ascending: true });
     setMappings(data || []);
     setLoading(false);
   };
@@ -25,6 +26,11 @@ export default function ClusterMappingSettings({ showToast }) {
   useEffect(() => {
     fetchMappings();
   }, []);
+
+  const panchayathOptions = useMemo(() => {
+    const set = new Set([...ZONES, ...mappings.map((m) => m.panchayath)]);
+    return Array.from(set).sort();
+  }, [mappings]);
 
   const handleUnitChange = async (id, unitCluster) => {
     const { error } = await supabase
@@ -44,7 +50,7 @@ export default function ClusterMappingSettings({ showToast }) {
   const handleAdd = async (e) => {
     e.preventDefault();
     if (!newPanchayath.trim()) {
-      showToast('Enter a panchayath name');
+      showToast('Enter or select a panchayath');
       return;
     }
     setAdding(true);
@@ -65,7 +71,6 @@ export default function ClusterMappingSettings({ showToast }) {
       return;
     }
     if (data) setMappings((prev) => [...prev, data]);
-    setNewPanchayath('');
     setNewWard('');
     showToast('Mapping added');
   };
@@ -84,35 +89,45 @@ export default function ClusterMappingSettings({ showToast }) {
   };
 
   return (
-    <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5 sm:p-6">
+    <div className="rounded-2xl border border-[#DDE5E2] bg-white p-4 sm:p-6">
       <div className="mb-4">
         <h3 className="font-display text-lg font-semibold text-[#1B2A29]">
           Panchayath & Ward → Unit Mapping
         </h3>
         <p className="text-xs text-[#526462]">
-          Assign each panchayath/ward to one of the 4 Guruvayoor Zone unit clusters.
+          Select an existing panchayath to add a missing ward, or type a new panchayath name.
         </p>
       </div>
 
-      {/* Add New Mapping Form */}
+      {/* Add Panchayath / Ward Form */}
       <form
         onSubmit={handleAdd}
         className="mb-5 grid grid-cols-1 gap-2 rounded-xl bg-[#F8F9F5] p-3 sm:grid-cols-4"
       >
-        <input
-          type="text"
-          value={newPanchayath}
-          onChange={(e) => setNewPanchayath(e.target.value)}
-          placeholder="New Panchayath name"
-          className="rounded-lg border border-[#DDE5E2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0F4C4C]"
-        />
+        <div>
+          <input
+            type="text"
+            list="panchayath-options"
+            value={newPanchayath}
+            onChange={(e) => setNewPanchayath(e.target.value)}
+            placeholder="Select or type Panchayath"
+            className="w-full rounded-lg border border-[#DDE5E2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0F4C4C]"
+          />
+          <datalist id="panchayath-options">
+            {panchayathOptions.map((p) => (
+              <option key={p} value={p} />
+            ))}
+          </datalist>
+        </div>
+
         <input
           type="text"
           value={newWard}
           onChange={(e) => setNewWard(e.target.value)}
-          placeholder="Ward (default: All Wards)"
+          placeholder="Ward (e.g. വാർഡ് 8 — സ്ഥലം)"
           className="rounded-lg border border-[#DDE5E2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0F4C4C]"
         />
+
         <select
           value={newUnit}
           onChange={(e) => setNewUnit(e.target.value)}
@@ -124,6 +139,7 @@ export default function ClusterMappingSettings({ showToast }) {
             </option>
           ))}
         </select>
+
         <button
           type="submit"
           disabled={adding}
@@ -134,43 +150,54 @@ export default function ClusterMappingSettings({ showToast }) {
         </button>
       </form>
 
-      {/* Mapping Rows */}
+      {/* Aligned Mapping Table */}
       {loading ? (
         <p className="py-6 text-center text-xs text-[#526462]">Loading mappings…</p>
       ) : (
-        <div className="space-y-2">
-          {mappings.map((m) => (
-            <div
-              key={m.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EEF2EF] px-3 py-2.5 text-xs"
-            >
-              <div className="min-w-0">
-                <p className="font-semibold text-[#1B2A29]">{m.panchayath}</p>
-                <p className="text-[11px] text-[#526462]">{m.ward}</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <select
-                  value={m.unit_cluster}
-                  onChange={(e) => handleUnitChange(m.id, e.target.value)}
-                  className="rounded-lg border border-[#DDE5E2] bg-[#F8F9F5] px-2.5 py-1.5 text-xs font-semibold text-[#0F4C4C] outline-none focus:border-[#0F4C4C]"
-                >
-                  {UNITS.map((u) => (
-                    <option key={u} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(m.id)}
-                  aria-label="Delete mapping"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="overflow-x-auto rounded-xl border border-[#EEF2EF]">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-[#DDE5E2] bg-[#F8F9F5] font-semibold text-[#526462]">
+              <tr>
+                <th className="px-3 py-2.5">Panchayath</th>
+                <th className="px-3 py-2.5">Ward</th>
+                <th className="px-3 py-2.5">Unit Cluster</th>
+                <th className="px-2 py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EEF2EF]">
+              {mappings.map((m) => (
+                <tr key={m.id} className="hover:bg-[#F8F9F5]/60">
+                  <td className="px-3 py-2.5 font-semibold text-[#1B2A29]">
+                    {m.panchayath}
+                  </td>
+                  <td className="px-3 py-2.5 text-[#526462]">{m.ward}</td>
+                  <td className="px-3 py-2.5">
+                    <select
+                      value={m.unit_cluster}
+                      onChange={(e) => handleUnitChange(m.id, e.target.value)}
+                      className="rounded-lg border border-[#DDE5E2] bg-white px-2 py-1 text-xs font-semibold text-[#0F4C4C] outline-none focus:border-[#0F4C4C]"
+                    >
+                      {UNITS.map((u) => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="px-2 py-2.5 text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(m.id)}
+                      aria-label="Delete mapping"
+                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>
