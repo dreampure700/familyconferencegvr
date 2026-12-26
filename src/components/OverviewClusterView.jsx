@@ -41,6 +41,7 @@ export default function OverviewClusterView({
     KOCHANNOOR: 100,
     PILLAKKAD: 100,
   });
+  const [wardMap, setWardMap] = useState({});
   const [editingUnit, setEditingUnit] = useState('');
   const [draftTarget, setDraftTarget] = useState('');
 
@@ -55,7 +56,33 @@ export default function OverviewClusterView({
         setTargets((prev) => ({ ...prev, ...map }));
       }
     };
+
+    const fetchMappings = async () => {
+      const { data } = await supabase.from('cluster_mappings').select('*');
+      if (data) {
+        const next = {};
+        data.forEach((row) => {
+          next[`${row.panchayath}|||${row.ward}`] = row.unit_cluster;
+        });
+        setWardMap(next);
+      }
+    };
+
     fetchTargets();
+    fetchMappings();
+
+    const channel = supabase
+      .channel('cluster-mappings-live')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'cluster_mappings' },
+        () => fetchMappings()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const stats = useMemo(() => {
@@ -73,17 +100,20 @@ export default function OverviewClusterView({
       0
     );
 
+    const resolveUnit = (r) =>
+      wardMap[`${r.zone}|||${r.unit}`] ||
+      wardMap[`${r.zone}|||All Wards`] ||
+      PANCHAYATH_TO_UNIT[r.zone];
+
     const unitRows = UNIT_CLUSTERS.map((u) => {
-      const count = registrations.filter(
-        (r) => PANCHAYATH_TO_UNIT[r.zone] === u.key
-      ).length;
+      const count = registrations.filter((r) => resolveUnit(r) === u.key).length;
       const target = Number(targets[u.key]) || 0;
       const pct = target > 0 ? Math.round((count / target) * 100) : 0;
       return { ...u, count, target, pct };
     });
 
     return { total, todayCount, yesterdayCount, totalTarget, unitRows };
-  }, [registrations, targets]);
+  }, [registrations, targets, wardMap]);
 
   const handleSaveTarget = async (unitKey) => {
     const num = Math.max(0, parseInt(draftTarget, 10) || 0);
