@@ -36,6 +36,9 @@ export default function OverviewClusterView({
   isSuperAdmin,
   showToast,
 }) {
+  const [zoneTotalTarget, setZoneTotalTarget] = useState(400);
+  const [editingZoneTotal, setEditingZoneTotal] = useState(false);
+  const [draftZoneTotal, setDraftZoneTotal] = useState('400');
   const [targets, setTargets] = useState({
     VADAKKEKAD: 100,
     PUNNAYOORKULAM: 100,
@@ -52,7 +55,12 @@ export default function OverviewClusterView({
       if (data && data.length > 0) {
         const map = {};
         data.forEach((row) => {
-          map[row.unit] = row.target;
+          if (row.unit === 'ZONE_TOTAL') {
+            setZoneTotalTarget(row.target);
+            setDraftZoneTotal(String(row.target));
+          } else {
+            map[row.unit] = row.target;
+          }
         });
         setTargets((prev) => ({ ...prev, ...map }));
       }
@@ -96,10 +104,12 @@ export default function OverviewClusterView({
     const yesterdayCount = registrations.filter((r) =>
       isSameLocalDay(r.createdAt, yesterday)
     ).length;
-    const totalTarget = Object.values(targets).reduce(
+    const assignedTotal = Object.values(targets).reduce(
       (sum, val) => sum + (Number(val) || 0),
       0
     );
+    const totalTarget = zoneTotalTarget;
+    const remainingTarget = totalTarget - assignedTotal;
 
     const resolveUnit = (r) =>
       wardMap[`${r.zone}|||${r.unit}`] ||
@@ -122,11 +132,47 @@ export default function OverviewClusterView({
       };
     });
 
-    return { total, todayCount, yesterdayCount, totalTarget, unitRows, designationRows };
-  }, [registrations, targets, wardMap]);
+    return {
+      total,
+      todayCount,
+      yesterdayCount,
+      totalTarget,
+      assignedTotal,
+      remainingTarget,
+      unitRows,
+      designationRows,
+    };
+  }, [registrations, targets, zoneTotalTarget, wardMap]);
+
+  const handleSaveZoneTotal = async () => {
+    const num = Math.max(0, parseInt(draftZoneTotal, 10) || 0);
+    const { error } = await supabase
+      .from('unit_targets')
+      .update({ target: num, updated_at: new Date().toISOString() })
+      .eq('unit', 'ZONE_TOTAL');
+    if (error) {
+      showToast(error.message || 'Failed to update zone target');
+      return;
+    }
+    setZoneTotalTarget(num);
+    setEditingZoneTotal(false);
+    showToast(`Zone target set to ${num}`);
+  };
 
   const handleSaveTarget = async (unitKey) => {
     const num = Math.max(0, parseInt(draftTarget, 10) || 0);
+    const otherUnitsSum = Object.entries(targets)
+      .filter(([k]) => k !== unitKey)
+      .reduce((sum, [, val]) => sum + (Number(val) || 0), 0);
+    const maxAllowed = Math.max(0, zoneTotalTarget - otherUnitsSum);
+
+    if (num > maxAllowed) {
+      showToast(
+        `Maximum allowed is ${maxAllowed} (Zone target: ${zoneTotalTarget})`
+      );
+      return;
+    }
+
     const { error } = await supabase
       .from('unit_targets')
       .update({ target: num, updated_at: new Date().toISOString() })
@@ -179,23 +225,77 @@ export default function OverviewClusterView({
         <div className="rounded-2xl border border-[#DDE5E2] bg-white p-4 sm:p-5">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-[#526462]">Total Target</p>
-            <Target className="h-4 w-4 text-[#C6922E]" />
+            {isSuperAdmin && !editingZoneTotal ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftZoneTotal(String(zoneTotalTarget));
+                  setEditingZoneTotal(true);
+                }}
+                aria-label="Edit zone total target"
+                className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-[#DDE5E2] text-[#526462] hover:text-[#0F4C4C]"
+              >
+                <Pencil className="h-3 w-3" />
+              </button>
+            ) : (
+              <Target className="h-4 w-4 text-[#C6922E]" />
+            )}
           </div>
-          <p className="mt-2 font-display text-3xl font-bold text-[#0F4C4C]">
-            {stats.totalTarget}
-          </p>
+          {editingZoneTotal ? (
+            <div className="mt-2 flex items-center gap-1">
+              <input
+                type="number"
+                min="0"
+                value={draftZoneTotal}
+                onChange={(e) => setDraftZoneTotal(e.target.value)}
+                className="w-20 rounded-lg border border-[#0F4C4C] px-2 py-1 text-sm font-bold outline-none"
+              />
+              <button
+                type="button"
+                onClick={handleSaveZoneTotal}
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg bg-[#0F4C4C] text-white"
+              >
+                <Check className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingZoneTotal(false)}
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[#DDE5E2] text-[#526462]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <p className="mt-2 font-display text-3xl font-bold text-[#0F4C4C]">
+              {stats.totalTarget}
+            </p>
+          )}
         </div>
       </div>
 
       {/* Main 4-Unit Cluster Target Report */}
       <div className="rounded-2xl border border-[#DDE5E2] bg-white p-5 sm:p-6">
-        <div className="mb-4">
-          <h2 className="font-display text-lg font-semibold text-[#1B2A29]">
-            Unit Report
-          </h2>
-          <p className="text-xs text-[#526462]">
-            Guruvayoor Zone — 4 units target & progress
-          </p>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-[#1B2A29]">
+              Unit Report
+            </h2>
+            <p className="text-xs text-[#526462]">
+              Guruvayoor Zone — 4 units target & progress
+            </p>
+          </div>
+          <span
+            className={`rounded-full px-3 py-1 text-[11px] font-semibold ring-1 ring-inset ${
+              stats.remainingTarget === 0
+                ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+                : 'bg-amber-50 text-amber-800 ring-amber-200'
+            }`}
+          >
+            Assigned: {stats.assignedTotal} / {stats.totalTarget}
+            {stats.remainingTarget !== 0
+              ? ` (${stats.remainingTarget > 0 ? `${stats.remainingTarget} left` : `${Math.abs(stats.remainingTarget)} over`})`
+              : ' ✓'}
+          </span>
         </div>
 
         <div className="space-y-4">
