@@ -6,8 +6,8 @@ import ClusterMappingSettings from './ClusterMappingSettings';
 
 const SUB_TABS = [
   { id: 'trash', label: 'Trash', icon: Users },
-  { id: 'mapping', label: 'Mapping', icon: Map },
   { id: 'campaign-trash', label: 'Campaign Trash', icon: PhoneCall },
+  { id: 'mapping', label: 'Mapping', icon: Map },
 ];
 
 export default function SettingsView({
