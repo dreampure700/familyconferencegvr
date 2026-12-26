@@ -140,15 +140,6 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
     showToast('Moved to Trash');
   };
 
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-16 text-[#526462]">
-        <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#DDE5E2] border-t-[#0F4C4C]" />
-        <p className="mt-3 text-sm">Loading Guruvayur office-bearers…</p>
-      </div>
-    );
-  }
-
   const campaignStats = useMemo(() => {
     const total = filtered.length;
     const called = filtered.filter((c) => c.call_status === 'Called - Confirmed').length;
@@ -161,6 +152,15 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
       waPct: total > 0 ? Math.round((waSent / total) * 100) : 0,
     };
   }, [filtered]);
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 text-[#526462]">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#DDE5E2] border-t-[#0F4C4C]" />
+        <p className="mt-3 text-sm">Loading Guruvayur office-bearers…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
