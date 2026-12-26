@@ -29,7 +29,7 @@ const EVENT_TARGET_MS = new Date('2027-01-03T18:45:00+05:30').getTime();
 
 const COPY = {
   ml: {
-    org: 'വിസ്‌ഡം ഇസ്‌ലാമിക് ഓർഗനൈസേഷൻ • ഗുരുവായൂർ സോൺ',
+    org: 'വിസ്ഡം ഇസ്‌ലാമിക് ഓർഗനൈസേഷൻ ഗുരുവായൂർ',
     tagline: 'ഇസ്‌ലാം വഴി കാണിക്കുന്നു',
     title: 'ദി സൊല്യൂഷൻ — ഫാമിലി കോൺഫറൻസ്',
     date: '2027 ജനുവരി 3',
@@ -79,7 +79,7 @@ const COPY = {
     langToggleTitle: 'Switch to English',
   },
   en: {
-    org: 'WISDOM ISLAMIC ORGANIZATION • GURUVAYOOR ZONE',
+    org: 'Wisdom Islamic Organization Guruvayoor',
     tagline: 'Islam shows the way',
     title: 'The Solution — Family Conference',
     date: '3 January 2027',
@@ -342,11 +342,43 @@ export default function PublicRegistrationPage() {
             <span className="font-display text-4xl leading-none font-extrabold tracking-tight text-white drop-shadow sm:text-6xl">
               {lang === 'ml' ? 'ദി' : 'The'}
             </span>
-            <img
-              src="/icon-192.png"
-              alt="Family Conference Logo"
-              className="h-14 w-auto rounded-xl object-contain shadow-md sm:h-20"
-            />
+            <svg
+              viewBox="0 0 120 120"
+              className="h-14 w-14 drop-shadow-md sm:h-20 sm:w-20"
+              role="img"
+              aria-label="Family Conference Logo"
+            >
+              {/* Red house base */}
+              <path
+                d="M16 56 L60 22 L104 56 L104 102 C104 107.5 99.5 112 94 112 L26 112 C20.5 112 16 107.5 16 102 Z"
+                fill="#E11D48"
+              />
+              {/* Yellow speech bubble */}
+              <path
+                d="M54 12 C54 7.6 57.6 4 62 4 L98 4 C102.4 4 106 7.6 106 12 L106 34 C106 38.4 102.4 42 98 42 L74 42 L60 54 L62 42 L62 42 C57.6 42 54 38.4 54 34 Z"
+                fill="#FFD43B"
+              />
+              {/* Left person */}
+              <circle cx="38" cy="70" r="8" fill="#FFFFFF" />
+              <path
+                d="M25 102 C25 89 31 82 38 82 C45 82 51 89 51 102 Z"
+                fill="#FFFFFF"
+              />
+              {/* Right person */}
+              <circle cx="82" cy="70" r="8" fill="#FFFFFF" />
+              <path
+                d="M69 102 C69 89 75 82 82 82 C89 82 95 89 95 102 Z"
+                fill="#FFFFFF"
+              />
+              {/* Center person (slightly taller) */}
+              <circle cx="60" cy="60" r="10" fill="#FFFFFF" />
+              <path
+                d="M44 102 C44 85 51 74 60 74 C69 74 76 85 76 102 Z"
+                fill="#FFFFFF"
+                stroke="#E11D48"
+                strokeWidth="2.5"
+              />
+            </svg>
           </div>
           <h1 className="font-display text-4xl leading-[1.08] font-extrabold tracking-tight text-white drop-shadow sm:text-6xl">
             {lang === 'ml' ? 'സൊല്യൂഷൻ' : 'Solution'}
