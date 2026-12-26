@@ -32,8 +32,13 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
           });
         });
 
-        // Check for updates every 5 minutes
-        setInterval(() => reg.update(), 5 * 60 * 1000);
+        // Check immediately and whenever user returns to the tab/app
+        reg.update();
+        window.addEventListener('focus', () => reg.update());
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update();
+        });
+        setInterval(() => reg.update(), 60 * 1000);
       })
       .catch(() => {
         // ignore service worker registration errors
