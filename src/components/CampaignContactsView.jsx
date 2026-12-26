@@ -107,11 +107,11 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
     return filtered.slice(start, start + pageSize);
   }, [filtered, safePage, pageSize]);
 
-  const handleMarkAction = async (id, field) => {
+  const handleMarkAction = async (id, field, value = true) => {
     setUpdatingId(id);
     const { error } = await supabase
       .from('campaign_contacts')
-      .update({ [field]: true, updated_at: new Date().toISOString() })
+      .update({ [field]: value, updated_at: new Date().toISOString() })
       .eq('id', id);
     setUpdatingId('');
     if (error) {
@@ -119,9 +119,17 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
       return;
     }
     setContacts((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, [field]: true } : c))
+      prev.map((c) => (c.id === id ? { ...c, [field]: value } : c))
     );
-    showToast(field === 'called' ? 'Marked as Called ✓' : 'Marked as WhatsApp Sent ✓');
+    showToast(
+      value
+        ? field === 'called'
+          ? 'Marked as Called ✓'
+          : 'Marked as WhatsApp Sent ✓'
+        : field === 'called'
+        ? 'Called mark removed'
+        : 'WhatsApp mark removed'
+    );
   };
 
   const handleMoveToTrash = async (id, name) => {
@@ -319,13 +327,35 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                       {isCampaignOnly ? '••••••••••' : `+91 ${person.phone}`}
                     </p>
                     {person.called && (
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
                         Called ✓
+                        {!isCampaignOnly && (
+                          <button
+                            type="button"
+                            onClick={() => handleMarkAction(person.id, 'called', false)}
+                            aria-label="Remove Called mark"
+                            className="cursor-pointer rounded-full px-0.5 text-emerald-700 hover:bg-emerald-200/70"
+                          >
+                            ×
+                          </button>
+                        )}
                       </span>
                     )}
                     {person.whatsapp_sent && (
-                      <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-200">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-200">
                         WhatsApp Sent ✓
+                        {!isCampaignOnly && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleMarkAction(person.id, 'whatsapp_sent', false)
+                            }
+                            aria-label="Remove WhatsApp Sent mark"
+                            className="cursor-pointer rounded-full px-0.5 text-sky-700 hover:bg-sky-200/70"
+                          >
+                            ×
+                          </button>
+                        )}
                       </span>
                     )}
                   </div>
