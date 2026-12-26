@@ -51,15 +51,18 @@ function fillTemplate(template, person) {
     .replaceAll('{zone}', person?.zone || '');
 }
 
+const SUPER_ADMIN_EMAILS = ['aslam946@gmail.com', 'adelsadiq5@gmail.com'];
+
 export default function AdminDashboardPage() {
   const { user, logout } = useAuth();
-  const isCampaignOnly = user?.role === 'campaign';
-  const visibleTabs = isCampaignOnly
-    ? TABS.filter((t) => t.id === 'campaign')
-    : TABS;
-  const [activeTab, setActiveTab] = useState(
-    isCampaignOnly ? 'campaign' : 'overview'
+  const isSuperAdmin = SUPER_ADMIN_EMAILS.includes(
+    (user?.email || '').toLowerCase()
   );
+  const isCampaignOnly = !isSuperAdmin;
+  const visibleTabs = isCampaignOnly
+    ? TABS.filter((t) => t.id === 'overview' || t.id === 'campaign')
+    : TABS;
+  const [activeTab, setActiveTab] = useState('overview');
   const [registrations, setRegistrations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -336,14 +339,16 @@ export default function AdminDashboardPage() {
                         Share of total registrations across all zones
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => exportRegistrationsToCsv(registrations, 'all-registrations')}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      Export CSV
-                    </button>
+                    {!isCampaignOnly && (
+                      <button
+                        type="button"
+                        onClick={() => exportRegistrationsToCsv(registrations, 'all-registrations')}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Export CSV
+                      </button>
+                    )}
                   </div>
 
                   <div className="space-y-4">
@@ -776,8 +781,8 @@ export default function AdminDashboardPage() {
                           className="flex flex-col gap-4 rounded-2xl border border-[#DDE5E2] bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
                         >
                           <div
-                            onClick={() => setSelectedPerson(person)}
-                            className="min-w-0 cursor-pointer"
+                            onClick={() => !isCampaignOnly && setSelectedPerson(person)}
+                            className={`min-w-0 ${isCampaignOnly ? '' : 'cursor-pointer'}`}
                           >
                             <div className="flex flex-wrap items-center gap-2">
                               <h3 className="font-semibold text-[#1B2A29]">{person.fullName}</h3>
@@ -786,44 +791,56 @@ export default function AdminDashboardPage() {
                               </span>
                             </div>
                             <p className="mt-1 text-xs text-[#526462]">
-                              +91 {person.phone} • {person.unit} • {person.registrationId}
+                              {isCampaignOnly ? '••••••••••' : `+91 ${person.phone}`} • {person.unit} • {person.registrationId}
                             </p>
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2">
-                            <a
-                              href={`tel:+91${person.phone}`}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
-                            >
-                              <Phone className="h-3.5 w-3.5" />
-                              Call
-                            </a>
-                            <a
-                              href={`https://wa.me/91${person.phone}?text=${waText}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" />
-                              WhatsApp
-                            </a>
-                            <select
-                              aria-label={`Update status for ${person.fullName}`}
-                              value={person.callStatus || 'Pending'}
-                              disabled={updatingId === person.id}
-                              onChange={(e) =>
-                                handleQuickStatusChange(person.id, e.target.value)
-                              }
-                              className={`rounded-xl border border-[#DDE5E2] px-3 py-2 text-xs font-semibold outline-none focus:border-[#0F4C4C] disabled:opacity-60 ${
-                                STATUS_STYLES[person.callStatus] || STATUS_STYLES.Pending
-                              }`}
-                            >
-                              {CALL_STATUSES.map((s) => (
-                                <option key={s} value={s} className="bg-white text-[#1B2A29]">
-                                  {s}
-                                </option>
-                              ))}
-                            </select>
+                            {!isCampaignOnly ? (
+                              <>
+                                <a
+                                  href={`tel:+91${person.phone}`}
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
+                                >
+                                  <Phone className="h-3.5 w-3.5" />
+                                  Call
+                                </a>
+                                <a
+                                  href={`https://wa.me/91${person.phone}?text=${waText}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                                >
+                                  <MessageCircle className="h-3.5 w-3.5" />
+                                  WhatsApp
+                                </a>
+                                <select
+                                  aria-label={`Update status for ${person.fullName}`}
+                                  value={person.callStatus || 'Pending'}
+                                  disabled={updatingId === person.id}
+                                  onChange={(e) =>
+                                    handleQuickStatusChange(person.id, e.target.value)
+                                  }
+                                  className={`rounded-xl border border-[#DDE5E2] px-3 py-2 text-xs font-semibold outline-none focus:border-[#0F4C4C] disabled:opacity-60 ${
+                                    STATUS_STYLES[person.callStatus] || STATUS_STYLES.Pending
+                                  }`}
+                                >
+                                  {CALL_STATUSES.map((s) => (
+                                    <option key={s} value={s} className="bg-white text-[#1B2A29]">
+                                      {s}
+                                    </option>
+                                  ))}
+                                </select>
+                              </>
+                            ) : (
+                              <span
+                                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${
+                                  STATUS_STYLES[person.callStatus] || STATUS_STYLES.Pending
+                                }`}
+                              >
+                                {person.callStatus}
+                              </span>
+                            )}
                           </div>
                         </div>
                       );
@@ -842,7 +859,7 @@ export default function AdminDashboardPage() {
         className="fixed right-0 bottom-4 left-0 z-40 flex justify-center px-4"
       >
         <div className="flex w-full max-w-md items-center justify-around rounded-2xl border border-[#DDE5E2] bg-white/95 p-1.5 shadow-xl shadow-[#0F4C4C]/12 backdrop-blur-md">
-          {TABS.map((tab) => {
+          {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
