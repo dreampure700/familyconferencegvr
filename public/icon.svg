@@ -1,24 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="96" fill="#0F4C4C"/>
-  <g transform="translate(86, 86) scale(2.8333)">
+  <!-- Pure white background for crisp Android adaptive icon -->
+  <rect width="512" height="512" rx="108" fill="#FFFFFF"/>
+  <!-- Perfectly centered emblem inside Android safe zone -->
+  <g transform="translate(106, 108) scale(2.5)">
+    <!-- Red house -->
     <path
       d="M16 56 L60 22 L104 56 L104 102 C104 107.5 99.5 112 94 112 L26 112 C20.5 112 16 107.5 16 102 Z"
       fill="#E11D48"
     />
+    <!-- Yellow speech bubble -->
     <path
-      d="M54 12 C54 7.6 57.6 4 62 4 L98 4 C102.4 4 106 7.6 106 12 L106 34 C106 38.4 102.4 42 98 42 L74 42 L60 54 L62 42 L62 42 C57.6 42 54 38.4 54 34 Z"
+      d="M54 12 C54 7.6 57.6 4 62 4 L98 4 C102.4 4 106 7.6 106 12 L106 34 C106 38.4 102.4 42 98 42 L74 42 L60 54 L62 42 C57.6 42 54 38.4 54 34 Z"
       fill="#FFD43B"
     />
+    <!-- Left person -->
     <circle cx="38" cy="70" r="8" fill="#FFFFFF"/>
     <path
       d="M25 102 C25 89 31 82 38 82 C45 82 51 89 51 102 Z"
       fill="#FFFFFF"
     />
+    <!-- Right person -->
     <circle cx="82" cy="70" r="8" fill="#FFFFFF"/>
     <path
       d="M69 102 C69 89 75 82 82 82 C89 82 95 89 95 102 Z"
       fill="#FFFFFF"
     />
+    <!-- Center person -->
     <circle cx="60" cy="60" r="10" fill="#FFFFFF"/>
     <path
       d="M44 102 C44 85 51 74 60 74 C69 74 76 85 76 102 Z"
