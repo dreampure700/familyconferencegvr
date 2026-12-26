@@ -30,9 +30,16 @@ function getTopDesignation(designations) {
 }
 
 function buildWaMessage(person) {
-  return DEFAULT_WHATSAPP_TEMPLATE
-    .replaceAll('{name}', person?.name || '')
-    .replaceAll('{zone}', person?.unit || 'GURUVAYUR');
+  return (
+    `അസ്സലാമു അലൈക്കും *${person?.name || ''}*,\n\n` +
+    `വിസ്‌ഡം ഇസ്‌ലാമിക് ഓർഗനൈസേഷൻ ഗുരുവായൂർ സോൺ സംഘടിപ്പിക്കുന്ന *ദി സൊല്യൂഷൻ — ഫാമിലി കോൺഫറൻസിലേക്ക്* താങ്കളെയും കുടുംബത്തെയും സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു.\n\n` +
+    `📅 തീയതി: 2027 ജനുവരി 3 (ഞായർ)\n` +
+    `⏰ സമയം: വൈകിട്ട് 6.45 PM\n` +
+    `📍 സ്ഥലം: വടക്കേക്കാട്, നാലാം കല്ല്\n\n` +
+    `പരിപാടിയിൽ പങ്കെടുക്കാൻ താഴെയുള്ള ലിങ്കിൽ രജിസ്റ്റർ ചെയ്യുക:\n` +
+    `🔗 https://familycon-gvr.vercel.app/\n\n` +
+    `— ഏവർക്കും സ്വാഗതം —`
+  );
 }
 
 export default function CampaignContactsView({ isCampaignOnly, showToast }) {
@@ -249,15 +256,28 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                   <p className="mt-1 text-xs font-medium text-[#526462]">
                     {getTopDesignation(person.designations)}
                   </p>
-                  <p className="mt-0.5 text-xs font-medium text-[#1B2A29]">
-                    {isCampaignOnly ? '••••••••••' : `+91 ${person.phone}`}
-                  </p>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                    <p className="text-xs font-medium text-[#1B2A29]">
+                      {isCampaignOnly ? '••••••••••' : `+91 ${person.phone}`}
+                    </p>
+                    {person.call_status === 'WhatsApp Sent' && (
+                      <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-200">
+                        WhatsApp Sent ✓
+                      </span>
+                    )}
+                    {person.call_status === 'Called - Confirmed' && (
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                        Called ✓
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 {!isCampaignOnly && (
                   <div className="flex shrink-0 items-center gap-2">
                     <a
                       href={`tel:+91${person.phone}`}
+                      onClick={() => handleStatusChange(person.id, 'Called - Confirmed')}
                       aria-label={`Call ${person.name}`}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F4C4C] text-white transition hover:bg-[#176B6B]"
                     >
@@ -267,6 +287,7 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                       href={`https://wa.me/91${person.phone}?text=${waText}`}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => handleStatusChange(person.id, 'WhatsApp Sent')}
                       aria-label={`WhatsApp ${person.name}`}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700"
                     >
