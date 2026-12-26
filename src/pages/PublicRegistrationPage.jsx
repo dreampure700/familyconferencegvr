@@ -290,13 +290,11 @@ export default function PublicRegistrationPage() {
 
       {/* Minimal Icon-Only Top Bar */}
       <nav className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3.5 sm:px-8">
-        <div className="flex h-9 items-center rounded-xl bg-white px-2.5 py-1 shadow-sm">
-          <img
-            src="/wisdom-logo.png"
-            alt="Wisdom Islamic Organization"
-            className="h-6 w-auto object-contain"
-          />
-        </div>
+        <img
+          src="/wisdom-logo.png"
+          alt="Wisdom Islamic Organization"
+          className="h-8 w-auto object-contain brightness-0 invert sm:h-9"
+        />
 
         <div className="flex items-center gap-2">
           <button
@@ -338,9 +336,25 @@ export default function PublicRegistrationPage() {
           {t.tagline}
         </span>
 
-        <h1 className="font-display mt-3 text-3xl leading-[1.15] font-bold tracking-tight text-white sm:text-5xl">
-          {t.title}
-        </h1>
+        {/* Poster Lockup: Red Family House + Stacked Title */}
+        <div className="mt-4 flex flex-col items-center">
+          <div className="mb-2 flex items-end justify-center gap-2 sm:gap-3">
+            <span className="font-display text-4xl leading-none font-extrabold tracking-tight text-white drop-shadow sm:text-6xl">
+              {lang === 'ml' ? 'ദി' : 'The'}
+            </span>
+            <img
+              src="/icon-192.png"
+              alt="Family Conference Logo"
+              className="h-14 w-auto rounded-xl object-contain shadow-md sm:h-20"
+            />
+          </div>
+          <h1 className="font-display text-4xl leading-[1.08] font-extrabold tracking-tight text-white drop-shadow sm:text-6xl">
+            {lang === 'ml' ? 'സൊല്യൂഷൻ' : 'Solution'}
+          </h1>
+          <p className="font-display mt-1 text-xl font-bold tracking-tight text-[#FFD43B] drop-shadow sm:text-3xl">
+            {lang === 'ml' ? 'ഫാമിലി കോൺഫറൻസ്' : 'Family Conference'}
+          </p>
+        </div>
 
         <p className="mt-2 text-xs text-white/75 sm:text-sm">{t.org}</p>
 
