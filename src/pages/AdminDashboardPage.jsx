@@ -49,7 +49,13 @@ function fillTemplate(template, person) {
 
 export default function AdminDashboardPage() {
   const { user, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState('overview');
+  const isCampaignOnly = user?.role === 'campaign';
+  const visibleTabs = isCampaignOnly
+    ? TABS.filter((t) => t.id === 'campaign')
+    : TABS;
+  const [activeTab, setActiveTab] = useState(
+    isCampaignOnly ? 'campaign' : 'overview'
+  );
   const [registrations, setRegistrations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -206,7 +212,7 @@ export default function AdminDashboardPage() {
         {/* Navigation Tabs */}
         <div className="mx-auto max-w-7xl overflow-x-auto px-4 sm:px-6">
           <nav className="flex gap-1" aria-label="Dashboard sections">
-            {TABS.map((tab) => {
+            {visibleTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
