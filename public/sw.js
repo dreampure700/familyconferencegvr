@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gzfc-pwa-v1';
+const CACHE_NAME = 'gzfc-pwa-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -33,11 +33,14 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  // Skip non-origin requests (Firebase, Google Fonts, etc.)
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigations
-  if (event.request.mode === 'navigate') {
+  // Always network-first for HTML, JS, CSS, and manifest so updates apply without clearing cache
+  const isFreshAsset =
+    event.request.mode === 'navigate' ||
+    /\.(html|js|css|webmanifest)$/i.test(url.pathname);
+
+  if (isFreshAsset) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
@@ -45,12 +48,14 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           return response;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(() =>
+          caches.match(event.request).then((cached) => cached || caches.match('/index.html'))
+        )
     );
     return;
   }
 
-  // Cache-first for static assets
+  // Cache-first for static images/icons
   event.respondWith(
     caches.match(event.request).then(
       (cached) =>
