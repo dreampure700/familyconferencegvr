@@ -40,9 +40,9 @@ import RegistrationModal from '../components/RegistrationModal';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'zones', label: 'Zone Report', icon: Map },
   { id: 'individuals', label: 'Registrations', icon: Users },
-  { id: 'campaign', label: 'Call & WhatsApp', icon: PhoneCall },
+  { id: 'campaign', label: 'Campaign', icon: PhoneCall },
+  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
 function fillTemplate(template, person) {
@@ -254,39 +254,11 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="mx-auto max-w-7xl overflow-x-auto px-4 sm:px-6">
-          <nav className="flex gap-1" aria-label="Dashboard sections">
-            {visibleTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-3.5 py-3 text-sm font-medium transition ${
-                    isActive
-                      ? 'border-[#0F4C4C] text-[#0F4C4C]'
-                      : 'border-transparent text-[#526462] hover:text-[#1B2A29]'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {tab.label}
-                  {tab.id === 'campaign' && stats.pending > 0 && (
-                    <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                      {stats.pending}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
+        {/* Compact Header (top tabs moved to floating bottom bar) */}
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-7xl px-4 pt-6 pb-28 sm:px-6 sm:pt-8">
         {error && (
           <div
             role="alert"
@@ -863,6 +835,40 @@ export default function AdminDashboardPage() {
           </>
         )}
       </main>
+
+      {/* Floating App-Style Bottom Navigation Bar */}
+      <nav
+        aria-label="Admin navigation"
+        className="fixed right-0 bottom-4 left-0 z-40 flex justify-center px-4"
+      >
+        <div className="flex w-full max-w-md items-center justify-around rounded-2xl border border-[#DDE5E2] bg-white/95 p-1.5 shadow-xl shadow-[#0F4C4C]/12 backdrop-blur-md">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative flex flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-2 py-2 text-[11px] font-semibold transition ${
+                  isActive
+                    ? 'bg-[#0F4C4C] text-white shadow-sm'
+                    : 'text-[#526462] hover:bg-[#F8F9F5] hover:text-[#0F4C4C]'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{tab.label}</span>
+                {tab.id === 'campaign' && stats.pending > 0 && !isActive && (
+                  <span className="absolute top-1 right-2 h-2 w-2 rounded-full bg-amber-500" />
+                )}
+                {tab.id === 'settings' && trashedRegistrations.length > 0 && !isActive && (
+                  <span className="absolute top-1 right-2 h-2 w-2 rounded-full bg-rose-500" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* Details & Remarks Modal */}
       <RegistrationModal

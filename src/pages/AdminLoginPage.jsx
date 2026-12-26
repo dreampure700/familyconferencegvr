@@ -95,14 +95,14 @@ export default function AdminLoginPage() {
               htmlFor="admin-email"
               className="mb-1.5 block text-sm font-medium text-[#1B2A29]"
             >
-              Username / Email
+              Email / Username
             </label>
             <input
               id="admin-email"
               type="text"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="superadmin or campaign1"
+              placeholder="Enter your email"
               autoComplete="username"
               className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-4 py-3 text-sm text-[#1B2A29] outline-none transition placeholder:text-[#8A9B96] focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
             />
