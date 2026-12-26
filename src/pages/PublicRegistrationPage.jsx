@@ -24,6 +24,7 @@ import {
   ZONES,
 } from '../constants/eventConfig';
 import { createRegistration } from '../lib/registrations';
+import { supabase } from '../lib/supabase';
 
 const EVENT_TARGET_MS = new Date('2027-01-03T18:45:00+05:30').getTime();
 
@@ -170,7 +171,30 @@ export default function PublicRegistrationPage() {
   const [timeLeft, setTimeLeft] = useState(getTimeLeft);
 
   const [form, setForm] = useState(INITIAL_FORM);
+  const [liveWards, setLiveWards] = useState(PANCHAYATH_WARDS);
+  const liveZones = Object.keys(liveWards);
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    const fetchLiveMappings = async () => {
+      const { data } = await supabase
+        .from('cluster_mappings')
+        .select('panchayath, ward, unit_cluster')
+        .order('panchayath', { ascending: true })
+        .order('ward', { ascending: true });
+      if (data && data.length > 0) {
+        const grouped = {};
+        data.forEach((row) => {
+          if (!grouped[row.panchayath]) grouped[row.panchayath] = [];
+          if (!grouped[row.panchayath].includes(row.ward)) {
+            grouped[row.panchayath].push(row.ward);
+          }
+        });
+        setLiveWards(grouped);
+      }
+    };
+    fetchLiveMappings();
+  }, []);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [confirmation, setConfirmation] = useState(null);
@@ -210,7 +234,7 @@ export default function PublicRegistrationPage() {
     }
 
     if (name === 'zone') {
-      const firstWard = PANCHAYATH_WARDS[value]?.[0] || '';
+      const firstWard = liveWards[value]?.[0] || '';
       setForm((prev) => ({ ...prev, zone: value, unit: firstWard }));
       if (errors.zone || errors.unit) {
         setErrors((prev) => ({ ...prev, zone: '', unit: '' }));
@@ -788,7 +812,7 @@ export default function PublicRegistrationPage() {
                           onChange={handleChange}
                           className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3 py-2.5 text-xs outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
                         >
-                          {ZONES.map((z) => (
+                          {liveZones.map((z) => (
                             <option key={z} value={z}>
                               {z}
                             </option>
@@ -807,7 +831,7 @@ export default function PublicRegistrationPage() {
                           onChange={handleChange}
                           className="w-full rounded-xl border border-[#DDE5E2] bg-[#F8F9F5]/60 px-3 py-2.5 text-xs outline-none focus:border-[#0F4C4C] focus:bg-white focus:ring-2 focus:ring-[#0F4C4C]/15"
                         >
-                          {(PANCHAYATH_WARDS[form.zone] || []).map((ward) => (
+                          {(liveWards[form.zone] || []).map((ward) => (
                             <option key={ward} value={ward}>
                               {ward}
                             </option>
