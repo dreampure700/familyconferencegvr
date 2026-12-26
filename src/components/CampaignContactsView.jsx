@@ -20,6 +20,15 @@ const WING_STYLES = {
   Balavedi: 'bg-amber-50 text-amber-800 ring-amber-200',
 };
 
+function getTopDesignation(designations) {
+  if (!designations) return '';
+  const list = String(designations)
+    .split(',')
+    .map((d) => d.trim())
+    .filter(Boolean);
+  return list[0] || '';
+}
+
 function buildWaMessage(person) {
   return DEFAULT_WHATSAPP_TEMPLATE
     .replaceAll('{name}', person?.name || '')
@@ -172,35 +181,19 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
         })}
       </div>
 
-      {/* Unit, Status & Batch Size Filters */}
-      <div className="grid grid-cols-3 gap-2">
+      {/* Unit & Batch Size Filters */}
+      <div className="grid grid-cols-2 gap-2">
         <select
           value={unitFilter}
           onChange={(e) => {
             setUnitFilter(e.target.value);
             setCurrentPage(1);
           }}
-          className="rounded-xl border border-[#DDE5E2] bg-white px-2.5 py-2 text-xs font-medium outline-none focus:border-[#0F4C4C]"
+          className="rounded-xl border border-[#DDE5E2] bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#0F4C4C]"
         >
           {UNITS.map((u) => (
             <option key={u} value={u}>
               {u === 'All' ? 'All Units' : u}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setCurrentPage(1);
-          }}
-          className="rounded-xl border border-[#DDE5E2] bg-white px-2.5 py-2 text-xs font-medium outline-none focus:border-[#0F4C4C]"
-        >
-          <option value="All">All Status</option>
-          {CALL_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {s}
             </option>
           ))}
         </select>
@@ -211,7 +204,7 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
             setPageSize(Number(e.target.value));
             setCurrentPage(1);
           }}
-          className="rounded-xl border border-[#DDE5E2] bg-white px-2.5 py-2 text-xs font-medium outline-none focus:border-[#0F4C4C]"
+          className="rounded-xl border border-[#DDE5E2] bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#0F4C4C]"
         >
           {PAGE_SIZES.map((n) => (
             <option key={n} value={n}>
@@ -253,58 +246,34 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                       {person.unit}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-[#526462]">
-                    {person.designations}
+                  <p className="mt-1 text-xs font-medium text-[#526462]">
+                    {getTopDesignation(person.designations)}
                   </p>
                   <p className="mt-0.5 text-xs font-medium text-[#1B2A29]">
                     {isCampaignOnly ? '••••••••••' : `+91 ${person.phone}`}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {!isCampaignOnly ? (
-                    <>
-                      <a
-                        href={`tel:+91${person.phone}`}
-                        aria-label={`Call ${person.name}`}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F4C4C] text-white transition hover:bg-[#176B6B]"
-                      >
-                        <Phone className="h-4 w-4" />
-                      </a>
-                      <a
-                        href={`https://wa.me/91${person.phone}?text=${waText}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`WhatsApp ${person.name}`}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700"
-                      >
-                        <MessageCircle className="h-4 w-4" />
-                      </a>
-                      <select
-                        value={person.call_status || 'Pending'}
-                        disabled={updatingId === person.id}
-                        onChange={(e) => handleStatusChange(person.id, e.target.value)}
-                        className={`rounded-xl border border-[#DDE5E2] px-2.5 py-2 text-xs font-semibold outline-none focus:border-[#0F4C4C] disabled:opacity-60 ${
-                          STATUS_STYLES[person.call_status] || STATUS_STYLES.Pending
-                        }`}
-                      >
-                        {CALL_STATUSES.map((s) => (
-                          <option key={s} value={s} className="bg-white text-[#1B2A29]">
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                    </>
-                  ) : (
-                    <span
-                      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${
-                        STATUS_STYLES[person.call_status] || STATUS_STYLES.Pending
-                      }`}
+                {!isCampaignOnly && (
+                  <div className="flex shrink-0 items-center gap-2">
+                    <a
+                      href={`tel:+91${person.phone}`}
+                      aria-label={`Call ${person.name}`}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F4C4C] text-white transition hover:bg-[#176B6B]"
                     >
-                      {person.call_status}
-                    </span>
-                  )}
-                </div>
+                      <Phone className="h-4 w-4" />
+                    </a>
+                    <a
+                      href={`https://wa.me/91${person.phone}?text=${waText}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`WhatsApp ${person.name}`}
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                    </a>
+                  </div>
+                )}
               </div>
             );
           })}
