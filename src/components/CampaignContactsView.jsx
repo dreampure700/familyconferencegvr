@@ -423,32 +423,29 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                       #{serial}
                     </span>
                     <h3 className="font-semibold text-[#1B2A29]">{person.name}</h3>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${
-                        WING_STYLES[person.wing] || 'bg-slate-50 text-slate-700 ring-slate-200'
-                      }`}
-                    >
-                      {person.wing}
-                    </span>
-                    <span className="rounded-md bg-[#EEF2EF] px-2 py-0.5 text-[10px] font-semibold text-[#0F4C4C]">
-                      {person.unit}
-                    </span>
                     {person.designations !== 'Girls Conference Participant' &&
                     person.designations !== 'Wisdom Women Conference Participant' &&
                     person.designations !== 'Thanmiya Participant' ? (
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">
-                        Member
-                      </span>
+                      <>
+                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">
+                          Member
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${
+                            WING_STYLES[person.wing] || 'bg-slate-50 text-slate-700 ring-slate-200'
+                          }`}
+                        >
+                          {person.wing}
+                        </span>
+                      </>
                     ) : (
                       <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-inset ring-slate-200">
                         Not a Member
                       </span>
                     )}
-                    {person.thanmiya && (
-                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">
-                        Thanmiya
-                      </span>
-                    )}
+                    <span className="rounded-md bg-[#EEF2EF] px-2 py-0.5 text-[10px] font-semibold text-[#0F4C4C]">
+                      {person.unit}
+                    </span>
                     {person.girls_conference_2026 && (
                       <span className="rounded-full bg-fuchsia-50 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-800 ring-1 ring-inset ring-fuchsia-200">
                         Girls Conference 2026
@@ -457,6 +454,11 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                     {person.women_conference_2026 && (
                       <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-800 ring-1 ring-inset ring-rose-200">
                         Wisdom Women Conference 2026
+                      </span>
+                    )}
+                    {person.thanmiya && (
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">
+                        Thanmiya
                       </span>
                     )}
                     {isShared && (
