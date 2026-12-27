@@ -17,6 +17,7 @@ const WINGS = [
   'Balavedi',
   'Girls Conference 2026',
   'Wisdom Women Conference 2026',
+  'Thanmiya',
 ];
 const UNITS = ['All', 'KOCHANNOOR', 'PILLAKKAD', 'PUNNAYOORKULAM', 'VADAKKEKAD'];
 const PAGE_SIZES = [10, 20, 30, 50, 100];
@@ -117,7 +118,8 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
       if (c.deleted_at) return false;
       const isExternalParticipant =
         c.designations === 'Girls Conference Participant' ||
-        c.designations === 'Wisdom Women Conference Participant';
+        c.designations === 'Wisdom Women Conference Participant' ||
+        c.designations === 'Thanmiya Participant';
       const matchWing =
         wingFilter === 'All'
           ? true
@@ -125,6 +127,8 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
           ? Boolean(c.girls_conference_2026)
           : wingFilter === 'Wisdom Women Conference 2026'
           ? Boolean(c.women_conference_2026)
+          : wingFilter === 'Thanmiya'
+          ? Boolean(c.thanmiya)
           : c.wing === wingFilter && !isExternalParticipant;
       const matchUnit = unitFilter === 'All' || c.unit === unitFilter;
       const matchStatus = statusFilter === 'All' || c.call_status === statusFilter;
@@ -331,12 +335,15 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
               ? contacts.filter((c) => !c.deleted_at && Boolean(c.girls_conference_2026)).length
               : w === 'Wisdom Women Conference 2026'
               ? contacts.filter((c) => !c.deleted_at && Boolean(c.women_conference_2026)).length
+              : w === 'Thanmiya'
+              ? contacts.filter((c) => !c.deleted_at && Boolean(c.thanmiya)).length
               : contacts.filter(
                   (c) =>
                     !c.deleted_at &&
                     c.wing === w &&
                     c.designations !== 'Girls Conference Participant' &&
-                    c.designations !== 'Wisdom Women Conference Participant'
+                    c.designations !== 'Wisdom Women Conference Participant' &&
+                    c.designations !== 'Thanmiya Participant'
                 ).length;
           const active = wingFilter === w;
           return (
@@ -427,13 +434,19 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                       {person.unit}
                     </span>
                     {person.designations !== 'Girls Conference Participant' &&
-                    person.designations !== 'Wisdom Women Conference Participant' ? (
+                    person.designations !== 'Wisdom Women Conference Participant' &&
+                    person.designations !== 'Thanmiya Participant' ? (
                       <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">
                         Member
                       </span>
                     ) : (
                       <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-inset ring-slate-200">
                         Not a Member
+                      </span>
+                    )}
+                    {person.thanmiya && (
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-200">
+                        Thanmiya
                       </span>
                     )}
                     {person.girls_conference_2026 && (
