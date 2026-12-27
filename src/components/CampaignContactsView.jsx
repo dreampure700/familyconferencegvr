@@ -106,12 +106,12 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
         c.designations === 'Girls Conference Participant' ||
         c.designations === 'Wisdom Women Conference Participant';
       const matchWing =
-        wingFilter === 'Girls Conference 2026'
+        wingFilter === 'All'
+          ? true
+          : wingFilter === 'Girls Conference 2026'
           ? Boolean(c.girls_conference_2026)
           : wingFilter === 'Wisdom Women Conference 2026'
           ? Boolean(c.women_conference_2026)
-          : wingFilter === 'All'
-          ? !isExternalParticipant
           : c.wing === wingFilter && !isExternalParticipant;
       const matchUnit = unitFilter === 'All' || c.unit === unitFilter;
       const matchStatus = statusFilter === 'All' || c.call_status === statusFilter;
@@ -280,12 +280,7 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
         {WINGS.map((w) => {
           const count =
             w === 'All'
-              ? contacts.filter(
-                  (c) =>
-                    !c.deleted_at &&
-                    c.designations !== 'Girls Conference Participant' &&
-                    c.designations !== 'Wisdom Women Conference Participant'
-                ).length
+              ? contacts.filter((c) => !c.deleted_at).length
               : w === 'Girls Conference 2026'
               ? contacts.filter((c) => !c.deleted_at && Boolean(c.girls_conference_2026)).length
               : w === 'Wisdom Women Conference 2026'
@@ -385,6 +380,12 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                     <span className="rounded-md bg-[#EEF2EF] px-2 py-0.5 text-[10px] font-semibold text-[#0F4C4C]">
                       {person.unit}
                     </span>
+                    {person.designations !== 'Girls Conference Participant' &&
+                      person.designations !== 'Wisdom Women Conference Participant' && (
+                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">
+                          Member
+                        </span>
+                      )}
                     {person.girls_conference_2026 && (
                       <span className="rounded-full bg-fuchsia-50 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-800 ring-1 ring-inset ring-fuchsia-200">
                         Girls Conference 2026
