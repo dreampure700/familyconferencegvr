@@ -1,4 +1,4 @@
-export const APP_VERSION = '5.6';
+export const APP_VERSION = '5.7';
 
 export const EVENT_INFO = {
   organization: 'WISDOM ISLAMIC ORGANIZATION',

@@ -40,16 +40,15 @@ function getTopDesignation(designations) {
   return list[0] || '';
 }
 
-function buildWaMessage(namesList) {
-  const isFamily = namesList.length > 1;
-  const namesText = isFamily ? namesList.join(', ') : namesList[0] || '';
+function buildWaMessage(primaryName, otherNames = []) {
+  const isFamily = otherNames.length > 0;
   const inviteLine = isFamily
-    ? `നിങ്ങളുടെ കുടുംബം മുഴുവനും എത്തിച്ചേരുവാൻ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു. നമുക്കറിയാവുന്ന കുടുംബങ്ങളിലേക്കും ഈ ക്ഷണം എത്തിക്കുക.`
+    ? `നിങ്ങളോടൊപ്പം *${otherNames.join(', ')}* എന്നിവരെയും കുടുംബം മുഴുവനും പ്രോഗ്രാമിലേക്ക് കൂട്ടിക്കൊണ്ടുവരാൻ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു. നമുക്കറിയാവുന്ന കുടുംബങ്ങളിലേക്കും ഈ ക്ഷണം എത്തിക്കുക.`
     : `കുടുംബസമേതം എത്തിച്ചേരുവാൻ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു. നമുക്കറിയാവുന്ന കുടുംബങ്ങളിലേക്കും ഈ ക്ഷണം എത്തിക്കുക.`;
 
   return (
     `അസ്സലാമു അലൈക്കും,\n` +
-    `പ്രിയപ്പെട്ട *${namesText}*.\n\n` +
+    `പ്രിയപ്പെട്ട *${primaryName || ''}*.\n\n` +
     `കുടുംബമാണ് ഒരു സമൂഹത്തിന്റെ അടിത്തറ. എന്നാൽ ഇന്ന് കുടുംബബന്ധങ്ങൾ നേരിടുന്ന വെല്ലുവിളികൾ ചെറുതല്ല. അവയ്ക്ക് ഇസ്‌ലാമിന്റെ മാർഗ്ഗദർശനം കൊണ്ട് ഉത്തരം കണ്ടെത്തുക എന്ന ലക്ഷ്യത്തോടെയാണ് ഈ പരിപാടി ഒരുക്കുന്നത്.\n\n` +
     `ഈ ലക്ഷ്യത്തോടെ വിസ്ഡം ഗുരുവായൂർ മണ്ഡലം സംഘടിപ്പിക്കുന്ന ഫാമിലി കോൺഫറൻസ്:\n\n` +
     `✿ *ദി സൊല്യൂഷൻ — ഫാമിലി കോൺഫറൻസ്* ✿\n\n` +
@@ -387,7 +386,12 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
             const sharedGroup = phoneGroups[person.phone] || [person];
             const isShared = sharedGroup.length > 1;
             const groupNames = sharedGroup.map((m) => m.name);
-            const waText = encodeURIComponent(buildWaMessage(groupNames));
+            const otherNames = sharedGroup
+              .filter((m) => m.id !== person.id)
+              .map((m) => m.name);
+            const waText = encodeURIComponent(
+              buildWaMessage(person.name, otherNames)
+            );
             return (
               <div
                 key={person.id}
