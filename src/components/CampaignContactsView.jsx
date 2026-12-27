@@ -227,32 +227,8 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
     };
   }, [filtered]);
 
-  const handleWhatsAppShare = async (person, groupNames, waText) => {
+  const handleWhatsAppShare = (person, _groupNames, waText) => {
     handleMarkAction(person.id, 'whatsapp_sent', true, person.phone);
-    const plainText = buildWaMessage(groupNames);
-
-    // On mobile smartphones that support Web Share API with files,
-    // share the actual poster.jpg image together with the personalized message.
-    try {
-      if (navigator.share && navigator.canShare) {
-        const res = await fetch('/poster.jpg');
-        const blob = await res.blob();
-        const file = new File([blob], 'family-conference-2027.jpg', {
-          type: blob.type || 'image/jpeg',
-        });
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            text: plainText,
-          });
-          return;
-        }
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError') return;
-    }
-
-    // Fallback: open WhatsApp directly with personalized message
     window.open(
       `https://wa.me/91${person.phone}?text=${waText}`,
       '_blank',
