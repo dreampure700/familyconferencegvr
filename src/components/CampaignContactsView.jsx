@@ -381,11 +381,15 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                       {person.unit}
                     </span>
                     {person.designations !== 'Girls Conference Participant' &&
-                      person.designations !== 'Wisdom Women Conference Participant' && (
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">
-                          Member
-                        </span>
-                      )}
+                    person.designations !== 'Wisdom Women Conference Participant' ? (
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200">
+                        Member
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 ring-1 ring-inset ring-slate-200">
+                        Not a Member
+                      </span>
+                    )}
                     {person.girls_conference_2026 && (
                       <span className="rounded-full bg-fuchsia-50 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-800 ring-1 ring-inset ring-fuchsia-200">
                         Girls Conference 2026
