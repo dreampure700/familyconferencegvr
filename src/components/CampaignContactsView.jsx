@@ -29,9 +29,13 @@ function getTopDesignation(designations) {
   return list[0] || '';
 }
 
-function buildWaMessage(person) {
+function buildWaMessage(namesList) {
+  const namesText =
+    namesList.length > 1
+      ? namesList.join(', ')
+      : namesList[0] || '';
   return (
-    `അസ്സലാമു അലൈക്കും *${person?.name || ''}*,\n\n` +
+    `അസ്സലാമു അലൈക്കും *${namesText}*,\n\n` +
     `വിസ്‌ഡം ഇസ്‌ലാമിക് ഓർഗനൈസേഷൻ ഗുരുവായൂർ സോൺ സംഘടിപ്പിക്കുന്ന *ദി സൊല്യൂഷൻ — ഫാമിലി കോൺഫറൻസിലേക്ക്* താങ്കളെയും കുടുംബത്തെയും സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു.\n\n` +
     `📅 തീയതി: 2027 ജനുവരി 3 (ഞായർ)\n` +
     `⏰ സമയം: വൈകിട്ട് 6.45 PM\n` +
@@ -107,29 +111,54 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
     return filtered.slice(start, start + pageSize);
   }, [filtered, safePage, pageSize]);
 
-  const handleMarkAction = async (id, field, value = true) => {
+  // Group active contacts by phone number to detect shared family numbers
+  const phoneGroups = useMemo(() => {
+    const map = {};
+    contacts.forEach((c) => {
+      if (c.deleted_at || !c.phone) return;
+      if (!map[c.phone]) map[c.phone] = [];
+      map[c.phone].push(c);
+    });
+    return map;
+  }, [contacts]);
+
+  const handleMarkAction = async (id, field, value = true, phone = null) => {
     setUpdatingId(id);
+    // When marking Called or WhatsApp Sent on a shared family number,
+    // mark ALL members sharing that phone number together.
+    const group = value && phone && phoneGroups[phone] ? phoneGroups[phone] : null;
+    const targetIds =
+      group && group.length > 1 ? group.map((m) => m.id) : [id];
+
     const { error } = await supabase
       .from('campaign_contacts')
       .update({ [field]: value, updated_at: new Date().toISOString() })
-      .eq('id', id);
+      .in('id', targetIds);
     setUpdatingId('');
     if (error) {
       showToast(error.message || 'Failed to update');
       return;
     }
     setContacts((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, [field]: value } : c))
+      prev.map((c) => (targetIds.includes(c.id) ? { ...c, [field]: value } : c))
     );
-    showToast(
-      value
-        ? field === 'called'
-          ? 'Marked as Called ✓'
-          : 'Marked as WhatsApp Sent ✓'
-        : field === 'called'
-        ? 'Called mark removed'
-        : 'WhatsApp mark removed'
-    );
+    if (value && targetIds.length > 1) {
+      showToast(
+        field === 'called'
+          ? `Marked ${targetIds.length} family members as Called ✓`
+          : `Marked ${targetIds.length} family members as WhatsApp Sent ✓`
+      );
+    } else {
+      showToast(
+        value
+          ? field === 'called'
+            ? 'Marked as Called ✓'
+            : 'Marked as WhatsApp Sent ✓'
+          : field === 'called'
+          ? 'Called mark removed'
+          : 'WhatsApp mark removed'
+      );
+    }
   };
 
   const handleMoveToTrash = async (id, name) => {
@@ -296,7 +325,10 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
         <div className="space-y-2.5">
           {paginated.map((person, idx) => {
             const serial = (safePage - 1) * pageSize + idx + 1;
-            const waText = encodeURIComponent(buildWaMessage(person));
+            const sharedGroup = phoneGroups[person.phone] || [person];
+            const isShared = sharedGroup.length > 1;
+            const groupNames = sharedGroup.map((m) => m.name);
+            const waText = encodeURIComponent(buildWaMessage(groupNames));
             return (
               <div
                 key={person.id}
@@ -318,10 +350,23 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                     <span className="rounded-md bg-[#EEF2EF] px-2 py-0.5 text-[10px] font-semibold text-[#0F4C4C]">
                       {person.unit}
                     </span>
+                    {isShared && (
+                      <span
+                        title={`Shared with: ${groupNames.join(', ')}`}
+                        className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold text-orange-800 ring-1 ring-inset ring-orange-200"
+                      >
+                        👨‍👩‍👧 {sharedGroup.length} in family
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 text-xs font-medium text-[#526462]">
                     {getTopDesignation(person.designations)}
                   </p>
+                  {isShared && (
+                    <p className="mt-0.5 text-[11px] text-orange-700">
+                      Same number: {groupNames.filter((n) => n !== person.name).join(', ')}
+                    </p>
+                  )}
                   <div className="mt-0.5 flex flex-wrap items-center gap-2">
                     <p className="text-xs font-medium text-[#1B2A29]">
                       {isCampaignOnly ? '••••••••••' : `+91 ${person.phone}`}
@@ -365,7 +410,7 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                   <div className="flex shrink-0 items-center gap-2">
                     <a
                       href={`tel:+91${person.phone}`}
-                      onClick={() => handleMarkAction(person.id, 'called')}
+                      onClick={() => handleMarkAction(person.id, 'called', true, person.phone)}
                       aria-label={`Call ${person.name}`}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F4C4C] text-white transition hover:bg-[#176B6B]"
                     >
@@ -375,7 +420,9 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                       href={`https://wa.me/91${person.phone}?text=${waText}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => handleMarkAction(person.id, 'whatsapp_sent')}
+                      onClick={() =>
+                        handleMarkAction(person.id, 'whatsapp_sent', true, person.phone)
+                      }
                       aria-label={`WhatsApp ${person.name}`}
                       className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700"
                     >
