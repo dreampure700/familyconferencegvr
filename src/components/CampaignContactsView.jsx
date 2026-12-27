@@ -7,7 +7,16 @@ import {
   DEFAULT_WHATSAPP_TEMPLATE,
 } from '../constants/eventConfig';
 
-const WINGS = ['All', 'Wisdom', 'Youth', 'Students', 'Women', 'Girls', 'Balavedi'];
+const WINGS = [
+  'All',
+  'Wisdom',
+  'Youth',
+  'Students',
+  'Women',
+  'Girls',
+  'Balavedi',
+  'Girls Conference 2026',
+];
 const UNITS = ['All', 'KOCHANNOOR', 'PILLAKKAD', 'PUNNAYOORKULAM', 'VADAKKEKAD'];
 const PAGE_SIZES = [10, 20, 30, 50, 100];
 
@@ -92,7 +101,11 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
     const q = searchQuery.trim().toLowerCase();
     return contacts.filter((c) => {
       if (c.deleted_at) return false;
-      const matchWing = wingFilter === 'All' || c.wing === wingFilter;
+      const matchWing =
+        wingFilter === 'All' ||
+        (wingFilter === 'Girls Conference 2026'
+          ? Boolean(c.girls_conference_2026)
+          : c.wing === wingFilter);
       const matchUnit = unitFilter === 'All' || c.unit === unitFilter;
       const matchStatus = statusFilter === 'All' || c.call_status === statusFilter;
       const matchSearch =
@@ -261,6 +274,8 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
           const count =
             w === 'All'
               ? contacts.length
+              : w === 'Girls Conference 2026'
+              ? contacts.filter((c) => Boolean(c.girls_conference_2026)).length
               : contacts.filter((c) => c.wing === w).length;
           const active = wingFilter === w;
           return (
@@ -350,6 +365,11 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                     <span className="rounded-md bg-[#EEF2EF] px-2 py-0.5 text-[10px] font-semibold text-[#0F4C4C]">
                       {person.unit}
                     </span>
+                    {person.girls_conference_2026 && (
+                      <span className="rounded-full bg-fuchsia-50 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-800 ring-1 ring-inset ring-fuchsia-200">
+                        Girls Conference 2026
+                      </span>
+                    )}
                     {isShared && (
                       <span
                         title={`Shared with: ${groupNames.join(', ')}`}
