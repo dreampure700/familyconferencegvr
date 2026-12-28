@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Users, CalendarCheck, History, Target, Pencil, Check, X } from 'lucide-react';
+import { Users, CalendarCheck, History, Target, Pencil, Check, X, MessageCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { DESIGNATIONS } from '../constants/eventConfig';
 
@@ -188,6 +188,46 @@ export default function OverviewClusterView({
     showToast(`Target updated to ${num}`);
   };
 
+  const handleShareUnitReport = () => {
+    const overallPct =
+      stats.totalTarget > 0
+        ? Math.round((stats.total / stats.totalTarget) * 100)
+        : 0;
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+    const timeStr = now.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    const unitLines = stats.unitRows
+      .map(
+        (u) => `• ${u.label}: *${u.count} / ${u.target} (${u.pct}%)*`
+      )
+      .join('\n');
+
+    const text =
+      `*ദി സൊല്യൂഷൻ — ഫാമിലി കോൺഫറൻസ്*\n` +
+      `📊 *ഗുരുവായൂർ സോൺ — യൂണിറ്റ് രജിസ്ട്രേഷൻ റിപ്പോർട്ട്*\n` +
+      `🕒 ${dateStr}, ${timeStr}\n\n` +
+      `✅ ആകെ രജിസ്ട്രേഷൻ: *${stats.total} / ${stats.totalTarget} (${overallPct}%)*\n` +
+      `📅 ഇന്ന്: *${stats.todayCount}*  |  ഇന്നലെ: *${stats.yesterdayCount}*\n\n` +
+      `*യൂണിറ്റ് തിരിച്ചുള്ള കണക്ക്:*\n` +
+      `${unitLines}\n\n` +
+      `🔗 രജിസ്ട്രേഷൻ ലിങ്ക്:\n` +
+      `https://familycon-gvr.vercel.app/`;
+
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(text)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
+
   return (
     <div className="space-y-6">
       {/* Top 4 Big KPI Cards */}
@@ -284,18 +324,29 @@ export default function OverviewClusterView({
               Guruvayoor Zone — 4 units target & progress
             </p>
           </div>
-          <span
-            className={`rounded-full px-3 py-1 text-[11px] font-semibold ring-1 ring-inset ${
-              stats.remainingTarget === 0
-                ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-                : 'bg-amber-50 text-amber-800 ring-amber-200'
-            }`}
-          >
-            Assigned: {stats.assignedTotal} / {stats.totalTarget}
-            {stats.remainingTarget !== 0
-              ? ` (${stats.remainingTarget > 0 ? `${stats.remainingTarget} left` : `${Math.abs(stats.remainingTarget)} over`})`
-              : ' ✓'}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleShareUnitReport}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-emerald-700"
+              title="Share Guruvayoor Zone Unit Report on WhatsApp"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              WhatsApp Report
+            </button>
+            <span
+              className={`rounded-full px-3 py-1 text-[11px] font-semibold ring-1 ring-inset ${
+                stats.remainingTarget === 0
+                  ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+                  : 'bg-amber-50 text-amber-800 ring-amber-200'
+              }`}
+            >
+              Assigned: {stats.assignedTotal} / {stats.totalTarget}
+              {stats.remainingTarget !== 0
+                ? ` (${stats.remainingTarget > 0 ? `${stats.remainingTarget} left` : `${Math.abs(stats.remainingTarget)} over`})`
+                : ' ✓'}
+            </span>
+          </div>
         </div>
 
         <div className="space-y-4">
