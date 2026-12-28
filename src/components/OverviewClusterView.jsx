@@ -116,11 +116,25 @@ export default function OverviewClusterView({
       wardMap[`${r.zone}|||All Wards`] ||
       PANCHAYATH_TO_UNIT[r.zone];
 
+    const SHORT_LABELS = {
+      'അംഗമല്ല (Not a Member)': 'Not a Member',
+      'വിസ്‌ഡം ഓർഗനൈസേഷൻ (Wisdom Organisation)': 'Org',
+      'യൂത്ത് (Youth)': 'Youth',
+      'സ്റ്റുഡന്റ്സ് (Students)': 'Students',
+      'വിമൻസ് (Womens)': 'Womens',
+      'ഗേൾസ് (Girls)': 'Girls',
+    };
+
     const unitRows = UNIT_CLUSTERS.map((u) => {
-      const count = registrations.filter((r) => resolveUnit(r) === u.key).length;
+      const unitRegs = registrations.filter((r) => resolveUnit(r) === u.key);
+      const count = unitRegs.length;
       const target = Number(targets[u.key]) || 0;
       const pct = target > 0 ? Math.round((count / target) * 100) : 0;
-      return { ...u, count, target, pct };
+      const breakdown = DESIGNATIONS.map((label) => ({
+        shortLabel: SHORT_LABELS[label] || label,
+        count: unitRegs.filter((r) => r.category === label).length,
+      }));
+      return { ...u, count, target, pct, breakdown };
     });
 
     const designationRows = DESIGNATIONS.map((label) => {
@@ -409,6 +423,18 @@ export default function OverviewClusterView({
                   className="h-full rounded-full bg-[#0F4C4C] transition-all duration-500"
                   style={{ width: `${Math.min(100, u.pct)}%` }}
                 />
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {u.breakdown.map((b) => (
+                  <span
+                    key={b.shortLabel}
+                    className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10px] font-medium text-[#526462] ring-1 ring-inset ring-[#DDE5E2]"
+                  >
+                    {b.shortLabel}:{' '}
+                    <strong className="font-bold text-[#0F4C4C]">{b.count}</strong>
+                  </span>
+                ))}
               </div>
             </div>
           ))}

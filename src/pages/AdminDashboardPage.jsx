@@ -59,10 +59,15 @@ const SUPER_ADMIN_EMAILS = ['aslam946@gmail.com', 'adelsadiq5@gmail.com'];
 
 export default function AdminDashboardPage() {
   const { user, logout } = useAuth();
-  const isSuperAdmin = SUPER_ADMIN_EMAILS.includes(
-    (user?.email || '').toLowerCase()
-  );
+  const userEmail = (user?.email || '').toLowerCase();
+  const isSuperAdmin = SUPER_ADMIN_EMAILS.includes(userEmail);
   const isCampaignOnly = !isSuperAdmin;
+  const campaignRole =
+    userEmail === 'campaign@women.local'
+      ? 'women'
+      : userEmail === 'campaign@wisdom.local'
+      ? 'wisdom'
+      : 'all';
   const visibleTabs = isCampaignOnly
     ? TABS.filter((t) => t.id === 'overview' || t.id === 'campaign')
     : TABS;
@@ -575,6 +580,7 @@ export default function AdminDashboardPage() {
             {activeTab === 'campaign' && (
               <CampaignContactsView
                 isCampaignOnly={isCampaignOnly}
+                campaignRole={campaignRole}
                 showToast={showToast}
               />
             )}

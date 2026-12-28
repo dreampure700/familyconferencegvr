@@ -70,7 +70,11 @@ function buildWaMessage(primaryName, otherNames = []) {
   );
 }
 
-export default function CampaignContactsView({ isCampaignOnly, showToast }) {
+export default function CampaignContactsView({
+  isCampaignOnly,
+  campaignRole = 'all',
+  showToast,
+}) {
   const [contacts, setContacts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [wingFilter, setWingFilter] = useState('All');
@@ -112,10 +116,54 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
     };
   }, []);
 
+  const allowedWings = useMemo(() => {
+    if (campaignRole === 'women') {
+      return [
+        'All',
+        'Women',
+        'Girls',
+        'Girls Conference 2026',
+        'Wisdom Women Conference 2026',
+      ];
+    }
+    if (campaignRole === 'wisdom') {
+      return ['All', 'Wisdom', 'Youth', 'Students', 'Thanmiya', 'Teenspace 2026'];
+    }
+    return WINGS;
+  }, [campaignRole]);
+
+  const roleMatchesContact = (c) => {
+    if (campaignRole === 'women') {
+      return (
+        c.wing === 'Women' ||
+        c.wing === 'Girls' ||
+        Boolean(c.girls_conference_2026) ||
+        Boolean(c.women_conference_2026)
+      );
+    }
+    if (campaignRole === 'wisdom') {
+      const isWomenOnly =
+        c.wing === 'Women' ||
+        c.wing === 'Girls' ||
+        c.designations === 'Girls Conference Participant' ||
+        c.designations === 'Wisdom Women Conference Participant';
+      if (isWomenOnly) return false;
+      return (
+        c.wing === 'Wisdom' ||
+        c.wing === 'Youth' ||
+        c.wing === 'Students' ||
+        Boolean(c.thanmiya) ||
+        Boolean(c.teenspace_2026)
+      );
+    }
+    return true;
+  };
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return contacts.filter((c) => {
       if (c.deleted_at) return false;
+      if (!roleMatchesContact(c)) return false;
       const isExternalParticipant =
         c.designations === 'Girls Conference Participant' ||
         c.designations === 'Wisdom Women Conference Participant' ||
@@ -138,11 +186,12 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
       const matchSearch =
         !q ||
         c.name?.toLowerCase().includes(q) ||
+        c.campaign_id?.toLowerCase().includes(q) ||
         c.designations?.toLowerCase().includes(q) ||
         c.unit?.toLowerCase().includes(q);
       return matchWing && matchUnit && matchStatus && matchSearch;
     });
-  }, [contacts, wingFilter, unitFilter, statusFilter, searchQuery]);
+  }, [contacts, wingFilter, unitFilter, statusFilter, searchQuery, campaignRole]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
@@ -306,21 +355,23 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
 
       {/* Wing Filter Chips */}
       <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {WINGS.map((w) => {
+        {allowedWings.map((w) => {
+          const roleContacts = contacts.filter(
+            (c) => !c.deleted_at && roleMatchesContact(c)
+          );
           const count =
             w === 'All'
-              ? contacts.filter((c) => !c.deleted_at).length
+              ? roleContacts.length
               : w === 'Girls Conference 2026'
-              ? contacts.filter((c) => !c.deleted_at && Boolean(c.girls_conference_2026)).length
+              ? roleContacts.filter((c) => Boolean(c.girls_conference_2026)).length
               : w === 'Wisdom Women Conference 2026'
-              ? contacts.filter((c) => !c.deleted_at && Boolean(c.women_conference_2026)).length
+              ? roleContacts.filter((c) => Boolean(c.women_conference_2026)).length
               : w === 'Thanmiya'
-              ? contacts.filter((c) => !c.deleted_at && Boolean(c.thanmiya)).length
+              ? roleContacts.filter((c) => Boolean(c.thanmiya)).length
               : w === 'Teenspace 2026'
-              ? contacts.filter((c) => !c.deleted_at && Boolean(c.teenspace_2026)).length
-              : contacts.filter(
+              ? roleContacts.filter((c) => Boolean(c.teenspace_2026)).length
+              : roleContacts.filter(
                   (c) =>
-                    !c.deleted_at &&
                     c.wing === w &&
                     c.designations !== 'Girls Conference Participant' &&
                     c.designations !== 'Wisdom Women Conference Participant' &&
@@ -409,6 +460,11 @@ export default function CampaignContactsView({ isCampaignOnly, showToast }) {
                     <span className="text-[11px] font-bold text-[#8A9B96]">
                       #{serial}
                     </span>
+                    {person.campaign_id && (
+                      <span className="rounded-md bg-[#0F4C4C]/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0F4C4C]">
+                        {person.campaign_id}
+                      </span>
+                    )}
                     <h3 className="font-semibold text-[#1B2A29]">{person.name}</h3>
                     {person.designations !== 'Girls Conference Participant' &&
                     person.designations !== 'Wisdom Women Conference Participant' &&
