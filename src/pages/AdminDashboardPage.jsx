@@ -207,9 +207,19 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-[#F8F9F5] text-[#1B2A29]">
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-[#DDE5E2] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F4C4C] text-sm font-semibold text-[#F6ECD6]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Log out"
+              title="Log out"
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F4C4C] text-sm font-semibold text-[#F6ECD6]">
               G
             </span>
             <div className="min-w-0">
@@ -222,7 +232,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {!isCampaignOnly && (
               <button
                 type="button"
@@ -250,14 +260,6 @@ export default function AdminDashboardPage() {
               <ExternalLink className="h-3.5 w-3.5" />
               Public page
             </Link>
-            <button
-              type="button"
-              onClick={logout}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#DDE5E2] px-3 py-2 text-xs font-medium text-[#1B2A29] transition hover:bg-[#F8F9F5]"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign out
-            </button>
           </div>
         </div>
 
