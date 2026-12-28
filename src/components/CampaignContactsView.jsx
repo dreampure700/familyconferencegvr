@@ -460,11 +460,6 @@ export default function CampaignContactsView({
                     <span className="text-[11px] font-bold text-[#8A9B96]">
                       #{serial}
                     </span>
-                    {person.campaign_id && (
-                      <span className="rounded-md bg-[#0F4C4C]/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#0F4C4C]">
-                        {person.campaign_id}
-                      </span>
-                    )}
                     <h3 className="font-semibold text-[#1B2A29]">{person.name}</h3>
                     {person.designations !== 'Girls Conference Participant' &&
                     person.designations !== 'Wisdom Women Conference Participant' &&
