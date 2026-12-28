@@ -63,6 +63,7 @@ function buildWaMessage(primaryName, otherNames = []) {
     `⏰ സമയം: വൈകിട്ട് 6.45\n` +
     `📍 വേദി: വടക്കേക്കാട്, നാലാം കല്ല്\n\n` +
     `${inviteLine}\n\n` +
+    `FB: https://www.facebook.com/share/1AevMtiCAL/\n\n` +
     `🔗 രജിസ്ട്രേഷൻ ലിങ്ക്:\n` +
     `https://familycon-gvr.vercel.app/\n\n` +
     `സസ്നേഹം,\n` +
