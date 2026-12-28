@@ -534,57 +534,53 @@ export default function CampaignContactsView({
                     {person.called && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
                         Called ✓
-                        {!isCampaignOnly && (
-                          <button
-                            type="button"
-                            onClick={() => handleMarkAction(person.id, 'called', false)}
-                            aria-label="Remove Called mark"
-                            className="cursor-pointer rounded-full px-0.5 text-emerald-700 hover:bg-emerald-200/70"
-                          >
-                            ×
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleMarkAction(person.id, 'called', false)}
+                          aria-label="Remove Called mark"
+                          className="cursor-pointer rounded-full px-0.5 text-emerald-700 hover:bg-emerald-200/70"
+                        >
+                          ×
+                        </button>
                       </span>
                     )}
                     {person.whatsapp_sent && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-700 ring-1 ring-inset ring-sky-200">
                         WhatsApp Sent ✓
-                        {!isCampaignOnly && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleMarkAction(person.id, 'whatsapp_sent', false)
-                            }
-                            aria-label="Remove WhatsApp Sent mark"
-                            className="cursor-pointer rounded-full px-0.5 text-sky-700 hover:bg-sky-200/70"
-                          >
-                            ×
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleMarkAction(person.id, 'whatsapp_sent', false)
+                          }
+                          aria-label="Remove WhatsApp Sent mark"
+                          className="cursor-pointer rounded-full px-0.5 text-sky-700 hover:bg-sky-200/70"
+                        >
+                          ×
+                        </button>
                       </span>
                     )}
                   </div>
                 </div>
 
-                {!isCampaignOnly && (
-                  <div className="flex shrink-0 items-center gap-2">
-                    <a
-                      href={`tel:+91${person.phone}`}
-                      onClick={() => handleMarkAction(person.id, 'called', true, person.phone)}
-                      aria-label={`Call ${person.name}`}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F4C4C] text-white transition hover:bg-[#176B6B]"
-                    >
-                      <Phone className="h-4 w-4" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => handleWhatsAppShare(person, groupNames, waText)}
-                      aria-label={`WhatsApp ${person.name}`}
-                      title="Send Poster + Invite on WhatsApp"
-                      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700"
-                    >
-                      <MessageCircle className="h-4 w-4" />
-                    </button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <a
+                    href={`tel:+91${person.phone}`}
+                    onClick={() => handleMarkAction(person.id, 'called', true, person.phone)}
+                    aria-label={`Call ${person.name}`}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F4C4C] text-white transition hover:bg-[#176B6B]"
+                  >
+                    <Phone className="h-4 w-4" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleWhatsAppShare(person, groupNames, waText)}
+                    aria-label={`WhatsApp ${person.name}`}
+                    title="Send Invite on WhatsApp"
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-700"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                  </button>
+                  {!isCampaignOnly && (
                     <button
                       type="button"
                       onClick={() => handleMoveToTrash(person.id, person.name)}
@@ -594,8 +590,8 @@ export default function CampaignContactsView({
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             );
           })}
