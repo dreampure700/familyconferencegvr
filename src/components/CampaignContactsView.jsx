@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Phone, MessageCircle, Search, Trash2 } from 'lucide-react';
+import { Phone, MessageCircle, Search, Trash2, Download } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import {
   CALL_STATUSES,
@@ -280,6 +280,60 @@ export default function CampaignContactsView({
     };
   }, [filtered]);
 
+  const handleExportCsv = () => {
+    const csvEsc = (val) => `"${String(val ?? '').replaceAll('"', '""')}"`;
+    const headers = [
+      'Campaign ID',
+      'Name',
+      'Phone',
+      'Member Status',
+      'Wing',
+      'Unit',
+      'Top Designation',
+      'Extra Program Tags',
+      'Called',
+      'WhatsApp Sent',
+    ];
+    const rows = filtered.map((c) => {
+      const isExternal =
+        c.designations === 'Girls Conference Participant' ||
+        c.designations === 'Wisdom Women Conference Participant' ||
+        c.designations === 'Thanmiya Participant' ||
+        c.designations === 'Teenspace 2026 Participant';
+      const extraTags = [
+        c.girls_conference_2026 ? 'Girls Conference 2026' : '',
+        c.women_conference_2026 ? 'Wisdom Women Conference 2026' : '',
+        c.thanmiya ? 'Thanmiya' : '',
+        c.teenspace_2026 ? 'Teenspace 2026' : '',
+      ]
+        .filter(Boolean)
+        .join(', ');
+      return [
+        c.campaign_id || '',
+        c.name || '',
+        c.phone || '',
+        isExternal ? 'Not a Member' : 'Member',
+        c.wing || '',
+        c.unit || '',
+        getTopDesignation(c.designations),
+        extraTags,
+        c.called ? 'Yes' : 'No',
+        c.whatsapp_sent ? 'Yes' : 'No',
+      ]
+        .map(csvEsc)
+        .join(',');
+    });
+    const csv = '\uFEFF' + [headers.map(csvEsc).join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `guruvayur-campaign-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${filtered.length} contacts CSV`);
+  };
+
   const handleWhatsAppShare = (person, _groupNames, waText) => {
     handleMarkAction(person.id, 'whatsapp_sent', true, person.phone);
     window.open(
@@ -339,18 +393,31 @@ export default function CampaignContactsView({
           </p>
         </div>
 
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8A9B96]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="Search name or designation…"
-            className="w-full rounded-xl border border-[#DDE5E2] bg-white py-2 pr-4 pl-10 text-sm outline-none focus:border-[#0F4C4C]"
-          />
+        <div className="flex w-full items-center gap-2 sm:max-w-md">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8A9B96]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search name or designation…"
+              className="w-full rounded-xl border border-[#DDE5E2] bg-white py-2 pr-4 pl-10 text-sm outline-none focus:border-[#0F4C4C]"
+            />
+          </div>
+          {!isCampaignOnly && (
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-[#0F4C4C] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#176B6B]"
+              title="Download Campaign CSV"
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">CSV</span>
+            </button>
+          )}
         </div>
       </div>
 
